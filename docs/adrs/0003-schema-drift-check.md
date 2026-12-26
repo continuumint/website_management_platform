@@ -16,8 +16,6 @@ A drift is a hidden regression. The Workbench and the Agent pin the snapshot the
 
 CI runs the check whenever the snapshot or the plan changes. A failed check blocks the change.
 
-The script resolves its default paths from its own location, so it works from any working directory. A reader who runs the script from the platform folder, the repository root or anywhere else gets the same result, without needing to change into a specific cwd.
-
 The script parses the snapshot by regex on `type Query { ... }` and `type Mutations { ... }`. Each field name at two-space indent is captured, including scalar-shaped fields (no parens). The plan is parsed by extracting the first column of every markdown pipe-table row in the section that starts at `### 8.1 Queries` and ends at the next `###` heading, and similarly for `### 8.2 Mutations`. The first column must be a backtick-wrapped GraphQL identifier.
 
 ## Consequences

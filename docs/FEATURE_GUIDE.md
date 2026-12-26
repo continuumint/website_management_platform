@@ -39,7 +39,7 @@ These are illustrative acceptance scenarios, not claims that live integrations h
 4. Look up the original key. A durable receipt permits `Received`; a definitive absence permits `Failed`; a timeout or inconclusive lookup stays pending. A worker crash while still `Submitting` needs a recovery path too.
 5. The authorized Marketing operator reads the contact. The Website handoff contains metadata and the receipt reference only. A notification can fail independently of the durable receipt.
 
-**Expected evidence:** parallel same-key requests create one contact; changed input conflicts; neither intake nor replay forwards to CRM. The current Agent and sweep have the recovery gaps noted in feature 23. This sequence describes the required behavior, not a certified live flow.
+**Expected evidence:** parallel same-key requests create one contact; changed input conflicts; neither intake nor replay forwards to CRM. This sequence describes the required behavior, not a certified live flow.
 
 ### Editorial work: reject stale approval
 
@@ -101,7 +101,7 @@ This guide lists the platform's 52 features. For each one it says what happens t
 
 **What does not:** a visitor cannot yet have a live conversation that ends with a contact in an operator's inbox. A saved configuration is not a running assistant, and a recorded handoff is not a contact you can retrieve.
 
-**Reviewed at HEAD of `continuumint/main`.** 5 projects · 18 Workbench pages (18 page routes plus one sign-out API route) · 100 GraphQL operations (9 queries and 25 mutations in Identity, 31 queries and 35 mutations in the Engine). Test counts: 176 Identity tests, 213 Engine tests, 460 Workbench tests (429 passed, 31 skipped live-engine harness), 118 Agent tests.
+**Reviewed at `fdbdb64`** · 5 projects · 18 Workbench pages · 100 GraphQL operations (9 queries and 25 mutations in Identity, 31 queries and 35 mutations in the Engine)
 
 ## Find what you need
 
@@ -202,12 +202,6 @@ The last column recommends a check. It does not claim the check has passed.
 | 23 | Receipt recovery · **API + Offline** | `reconcileLeadHandoff` and `wms leads reconcile` use the original key. A found receipt resolves to `Received`; confirmed absence resolves to `Failed`; insufficient evidence stays pending. The scheduled sweep requires an injected lookup. | Interrupt every write boundary. Recover stale `Submitting` records, use one lookup per attempt and preserve the original key. |
 | 24 | Operator handoff history · **View** | `/leads` reads `leadHandoffList`; `leadHandoff` supports an individual lookup. Visible fields include site, connection, time, receipt state, reference and consent version. The page's “Lead inbox” label describes metadata, not contact access. | Rename the screen to “Lead handoffs.” Make pending records actionable and keep contact values out of Website logs and displays. |
 | 25 | Contact retrieval and notifications · **Pending** | Marketing must provide the separately authorized contact inbox. Receiving a receipt does not prove the operator can retrieve the lead. Notification recipients and retention require owner decisions. | Have an authorized operator retrieve the synthetic contact, verify another operator is denied and check the approved notification route. |
-
-**Known recovery defects.** Fix these before live intake:
-
-- The Engine sweep skips records in `Submitting`. In review, it found none of one stuck test handoff.
-- The sweep looks up each resolved record twice.
-- The [Agent submit path](../../website_management_agent_system/src/assistant/lead_submit.rs) discards errors from several Engine state writes. Marketing could hold a receipt while the Website record still shows an earlier state.
 
 **Evidence:** [Engine recovery sweep](../../website_management_engine/website_management_engine/rules/receipt_reconciliation.py) · [Handoff state machine](../../website_management_agent_system/src/marketing/handoff.rs) · [Marketing certification criteria](../../website_management_engine/docs/MARKETING_CERTIFICATION.md) · [Leads view](../../website_management_workbench/src/features/leads/read.ts).
 

@@ -2,7 +2,19 @@
 
 Start here if you are new to the platform. This page explains how the five projects fit together, how to run them locally and where each kind of information lives.
 
-**Status: local use only. The public pilot is not approved.** See the [delivery plan](docs/DEVELOPMENT_PLAN.md) for the blockers.
+Continuumint is a multi-tenant website operations platform. A team configures a site, answers visitors from approved content, receives leads that visitors have consented to share, and improves the site through human review.
+
+**Status: local use only. The public pilot is not approved.** See the [delivery plan](DELIVERY_PLAN.md) for the blockers.
+
+## Where to go
+
+| You want to | Read |
+|---|---|
+| Set up the stack and run it | This page, from "Run the stack locally" down |
+| See what each feature does today | [Feature guide](docs/FEATURE_GUIDE.md) |
+| Check status, blockers and open decisions | [Delivery plan](DELIVERY_PLAN.md) |
+| Deploy or operate the gateway | [Gateway README](../docker-website-management-gateway/README.md) |
+| Change code in one project | That project's `AGENTS.md`, then its `docs/DEVELOPMENT_PLAN.md` |
 
 ## How the projects fit together
 
@@ -109,10 +121,10 @@ Run it whenever you change the Identity schema or sections 8.1 and 8.2 of its pl
 
 | Question | Source |
 |---|---|
-| Is it ready? What is blocked? Who decides? | [Delivery plan](docs/DEVELOPMENT_PLAN.md) |
+| Is it ready? What is blocked? Who decides? | [Delivery plan](DELIVERY_PLAN.md) |
 | What does a feature do, and how do I check it? | [Feature guide](docs/FEATURE_GUIDE.md) |
 | What does a term mean? | [Glossary](docs/glossary.md) |
-| What is live right now? | [Platform status](PLATFORM_STATUS.md) |
+| What is live right now, what blocks the pilot, who decides, and what evidence closes it? | [Delivery plan](DELIVERY_PLAN.md) |
 | How is a project designed, and what tests prove it? | That project's plan |
 | What must I not break in a project? | That project's `AGENTS.md` and `CODING_STANDARDS.md` |
 | How do I deploy or recover? | [Gateway README](../docker-website-management-gateway/README.md), [Engine operations runbook](../website_management_engine/docs/OPERATIONS_RUNBOOK.md) |

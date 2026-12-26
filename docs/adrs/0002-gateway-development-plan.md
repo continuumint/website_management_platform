@@ -18,7 +18,7 @@ The gateway's own plan keeps the gateway-specific facts: which compose services 
 
 ## Consequences
 
-- The docker gateway's plan is on disk alongside the four code-project plans. `PLATFORM_STATUS.md` links to all five.
+- The docker gateway's plan is on disk alongside the four code-project plans. The [delivery plan](../DELIVERY_PLAN.md) links to all five.
 - The README's "development plan reference section" becomes a one-line pointer to `docs/DEVELOPMENT_PLAN.md`.
 - Any code change that touches the gateway's plan goes in `docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md` and not the README.
 
