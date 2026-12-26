@@ -2,26 +2,28 @@
 
 **Public pilot: not approved.** The platform runs locally. It has not been proven with a real Marketing service, a live model, or a deployment that enforces tenant isolation in the database.
 
-This plan is the platform project. The cross-project delivery plan at [`../DELIVERY_PLAN.md`](../DELIVERY_PLAN.md) is the source of truth for delivery status, blockers, owner decisions, and the acceptance evidence register. The platform project adds the operational runbook that lives only here.
+Last reviewed: 2026-12-26, at HEAD of `main` (`6ce3690`).
+Last tested: 2026-12-26, against the [schema drift check](#how-to-verify-locally).
 
-**Reviewed:** at HEAD of `continuumint/main`.
+This plan is the platform project. The cross-project delivery plan at [`../DELIVERY_PLAN.md`](../DELIVERY_PLAN.md) is the source of truth for delivery status, blockers, owner decisions, and the acceptance evidence register. The platform project adds the operational runbook that lives only here.
 
 ## What this plan covers
 
-The platform project is one of five code projects plus this documentation layer. It owns:
+The platform project holds the cross-project documentation layer and the operational runbook for the platform itself. It owns:
 
-- Cross-project documentation: this plan, the [feature guide](FEATURE_GUIDE.md), the [glossary](glossary.md), the [ADRs](adrs/), and the consolidated [delivery plan](../DELIVERY_PLAN.md).
-- The schema drift check at `scripts/check_schema_drift.py`.
-- The docker compose operations: how to bring the gateway, two PostgreSQL services, Redis, and the optional OMP sidecar up and down.
+- The cross-project docs that live in this repo: the [delivery plan](../DELIVERY_PLAN.md), the [feature guide](FEATURE_GUIDE.md), the [glossary](glossary.md), and the [ADRs](adrs/).
+- The schema drift check at `scripts/check_schema_drift.py`. This is the only runtime check this repo ships.
+- The verify-platform skill at `../skills/verify-platform/`.
 
-The platform project does not own business logic. The five code projects keep authority on their own code and tests. See the [ADR 0001](adrs/0001-platform-status-source-of-truth.md) for what each document in the platform owns.
+The platform project does not own business logic. The four code projects and one deployment project each keep authority on their own code, tests, and runbook in their own repos. See [ADR 0001](adrs/0001-platform-status-source-of-truth.md) for what each document in the platform owns.
 
 ## Architecture decisions
 
-1. **Single source of truth.** The [delivery plan](../DELIVERY_PLAN.md) carries every cross-project concern: status, owners, blockers, evidence, phases, gaps, decisions and recovery procedures. This plan covers only the operational runbook and the cross-project documentation layer. See [ADR 0001](adrs/0001-platform-status-source-of-truth.md).
+1. **Single source of truth.** The [delivery plan](../DELIVERY_PLAN.md) carries every cross-project concern: status, owners, blockers, evidence, phases, gaps, decisions, and recovery procedures. This plan covers only the operational runbook and the cross-project documentation layer. See [ADR 0001](adrs/0001-platform-status-source-of-truth.md).
 2. **Plan and schema parity is checked by script.** [`scripts/check_schema_drift.py`](scripts/check_schema_drift.py) compares the Identity plan §8.1 and §8.2 against `website_management_identity_engine/schema_snapshot.graphql`. Run it whenever the Identity schema or the plan changes. See [ADR 0003](adrs/0003-schema-drift-check.md).
-3. **Five code projects + this platform project.** Each has its own `AGENTS.md` and `docs/DEVELOPMENT_PLAN.md`. The platform project holds the cross-project docs and the operational runbook.
+3. **The platform sits beside four code projects and one deployment project.** Each sibling has its own repo, its own `AGENTS.md`, and its own `docs/DEVELOPMENT_PLAN.md`. The platform holds the cross-project docs and the operational runbook.
 4. **The gateway is wiring, not business logic.** It owns the compose stack, the route registry, and the auth boundary. See [ADR 0002](adrs/0002-gateway-development-plan.md).
+5. **The platform repo is standalone.** Cross-project references point at sibling GitHub repos instead of relative paths into a monorepo. The README holds the table of siblings.
 
 ## Repository layout
 
@@ -32,15 +34,16 @@ The platform project does not own business logic. The five code projects keep au
 | `docs/glossary.md` | Shared vocabulary |
 | `docs/adrs/` | Accepted architecture decisions |
 | `scripts/check_schema_drift.py` | Identity plan vs schema drift check |
-| `README.md` | New-contributor entry point, runbook, test commands |
+| `skills/verify-platform/` | Doctor, sign-in/sign-out feature map, harness pointers |
+| `README.md` | New-contributor entry point |
 | `../DELIVERY_PLAN.md` | Cross-project delivery plan (status, owners, blockers, evidence, phases, gaps, decisions, recovery) |
 
 ## How to bring up the stack
 
-The compose stack lives under `docker-website-management-gateway/`. The full runbook is in its `README.md`. The summary:
+The compose stack lives in the [gateway repository](https://github.com/continuumint/docker-website-management-gateway). The full runbook is in that repo's `README.md`. The summary:
 
 1. Save the deploy key at `docker-website-management-gateway/secrets/silvaengine_deploy_key`. The build needs it.
-2. Run `python scripts/generate_env.py` (from the gateway project), then set `WM_SRC=..` in the new `.env`.
+2. Run `python scripts/generate_env.py` (from the gateway repo), then set `WM_SRC=..` in the new `.env`.
 3. Build and start: `cd docker-website-management-gateway && docker compose up -d --build`.
 4. Run the Engine migrations: `python website_management_engine/scripts/migrate.py`.
 5. Create the first platform administrator: `python website_management_identity_engine/scripts/bootstrap_platform_admin.py --email root@example.test --display-name "Root" --password "<password>"`.
@@ -50,23 +53,21 @@ The OMP sidecar is optional. Bring it up under the `omp` profile: `docker compos
 
 ## How to verify locally
 
-The full per-project test commands live in the root [README](../../README.md#run-the-tests) and the platform [README](../README.md#run-the-tests). A summary:
+The platform repo ships one runtime check. The full per-project suites live in their own repos; the [README](../README.md#where-information-lives) lists where to find each one.
 
-| Project | Command | Where |
+| Check | Command | Where |
 |---|---|---|
-| Identity | `python -m pytest website_management_identity_engine/website_management_identity_engine/tests -q` | from identity package |
-| Engine | `python -m pytest website_management_engine/website_management_engine/tests -q` (with `TEST_DATABASE_URL` for PostgreSQL tests) | from engine package |
-| Workbench | `npm run typecheck`, `npm run lint`, `npm test` | from workbench directory |
-| Agent | `cargo test --offline --locked` | from agent directory |
-| Schema drift | `python website_management_platform/scripts/check_schema_drift.py` | from repo root |
+| Schema drift | `python scripts/check_schema_drift.py` | from any working directory |
 
-Disposable databases only. Identity tests truncate; Engine tests roll back migrations.
+Exit codes are documented in the [README](../README.md#run-the-platform-checks-locally).
+
+Disposable databases only. The Identity tests truncate; the Engine's PostgreSQL tests roll back migrations. Both rules live in their own repos' perf tests documentation.
 
 ## How to keep this plan current
 
-- After a delivery package lands: update the [delivery plan](../DELIVERY_PLAN.md) and the relevant project's `docs/DEVELOPMENT_PLAN.md`.
-- After a phase boundary moves: update the [delivery plan](../DELIVERY_PLAN.md) "Phase boundary and live counts" section and this file's "What is live" section.
-- After a new piece of operational guidance lands: add it to the appropriate section here.
-- After an architecture decision lands: write a new ADR under `adrs/` and reference it from the relevant decision section.
+- After a delivery package lands: update the [delivery plan](../DELIVERY_PLAN.md) and the relevant project's own `docs/DEVELOPMENT_PLAN.md`.
+- After a phase boundary moves: update the [delivery plan](../DELIVERY_PLAN.md) "Phase boundary and live counts" section. Do not duplicate the table here.
+- After a new piece of platform-side operational guidance lands: add it to the appropriate section above.
+- After an architecture decision lands: write a new ADR under `adrs/` and reference it from the relevant decision above.
 
 The glossary is updated when a term gains a precise meaning. The feature guide is updated when a feature's behaviour changes. The delivery plan's "Phase boundary and live counts" section is updated only when a phase boundary moves or the live counts change by more than ten.
