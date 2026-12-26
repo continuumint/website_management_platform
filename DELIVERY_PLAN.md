@@ -4,7 +4,10 @@
 
 This page is the single source for cross-project status, decisions, owners, evidence, and release gates. The [feature guide](docs/FEATURE_GUIDE.md) explains what each feature does. Each project's own plan covers its design and tests.
 
-**Last reviewed:** HEAD of the local `master` branch. A reviewer checks this page when a phase boundary moves, when the live counts change by more than ten, or after a tested delivery.
+Last reviewed: 2026-12-26, at HEAD of `main` (`8eeef48`).
+Last tested: 2026-12-26. The latest counts that produced the table in [Phase boundary and live counts](#phase-boundary-and-live-counts) came from the most recent per-project suite runs on the workstation.
+
+A reviewer checks this page when a phase boundary moves, when the live counts change by more than ten, or after a tested delivery.
 
 ## The pilot
 
@@ -30,11 +33,11 @@ Two rules hold throughout. A retry never creates a second lead, and no website l
 
 | Project | What works locally | What still needs proof on the deployed route |
 |---|---|---|
-| [Identity](website_management_identity_engine/docs/DEVELOPMENT_PLAN.md) | Sign-in, MFA, session revocation, accounts, tenant membership, and administration | Two-tenant isolation, rejection of foreign tokens, and next-request revocation through the deployed gateway |
-| [Website Engine](website_management_engine/docs/DEVELOPMENT_PLAN.md) | Tenant-scoped site, configuration, session, handoff, and recovery records; audit, outbox, and human content decisions | A restricted runtime role in deployment, and recovery of a real Marketing receipt after an interruption and a restore |
-| [Workbench](website_management_workbench/docs/DEVELOPMENT_PLAN.md) | Sign-in, administration, tenant choice, nine screens reading live Engine records, and signed-in content decisions | Site picker, pagination, assistant setup, and an authorized Marketing inbox |
-| [Agent](website_management_agent_system/docs/DEVELOPMENT_PLAN.md) | Assistant, lead recovery, content, release, locale, performance, social, and monitoring commands against simulated services | A live gateway connection, an approved model, a public widget, and recovery after interruption |
-| [Gateway](docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md) | Compose stack, session checks, Identity and Engine routes, optional A2A and MCP routes | Separate database roles, pinned private packages, and a readiness check per module |
+| [Identity](../../website_management_identity_engine/docs/DEVELOPMENT_PLAN.md) | Sign-in, MFA, session revocation, accounts, tenant membership, and administration | Two-tenant isolation, rejection of foreign tokens, and next-request revocation through the deployed gateway |
+| [Website Engine](../../website_management_engine/docs/DEVELOPMENT_PLAN.md) | Tenant-scoped site, configuration, session, handoff, and recovery records; audit, outbox, and human content decisions | A restricted runtime role in deployment, and recovery of a real Marketing receipt after an interruption and a restore |
+| [Workbench](../../website_management_workbench/docs/DEVELOPMENT_PLAN.md) | Sign-in, administration, tenant choice, nine screens reading live Engine records, and signed-in content decisions | Site picker, pagination, assistant setup, and an authorized Marketing inbox |
+| [Agent](../../website_management_agent_system/docs/DEVELOPMENT_PLAN.md) | Assistant, lead recovery, content, release, locale, performance, social, and monitoring commands against simulated services | A live gateway connection, an approved model, a public widget, and recovery after interruption |
+| [Gateway](../../docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md) | Compose stack, session checks, Identity and Engine routes, optional A2A and MCP routes | Separate database roles, pinned private packages, and a readiness check per module |
 
 ## What works today
 
@@ -73,7 +76,7 @@ The harness lives in `e2e-driver/`. Run `node drive_verify_platform.js` from the
 
 The docker compose stack runs the gateway, two PostgreSQL services (one for each project's own database), Redis, and the optional OMP sidecar. Routes `/wmi-local/identity_graphql` and `/<endpoint>/website_management_graphql` are registered. The workbench is started outside compose on port 3199 with `npm run start`. The development server in `website_management_engine` accepts `WMS_IDENTITY_URL` and forwards bearer tokens to the Identity route when set.
 
-The full operational plan is at [docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md](docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md).
+The full operational plan is at [docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md](../../docker-website-management-gateway/docs/DEVELOPMENT_PLAN.md).
 
 ### What the docker stack does not yet prove
 
@@ -115,7 +118,7 @@ Phase 1 stopped short of the pilot gates (LEAD-01 to LEAD-10). Anything in a pha
 
 ### Phase 2 to 6 deliveries
 
-The deliveries below added real local sessions, live reads, and the first write path. None of them certifies Marketing, live Agent execution, or a public launch. The [Identity decision log](website_management_identity_engine/docs/decisions.tsv) has the full trail from 2026-12-17 to 2026-12-18.
+The deliveries below added real local sessions, live reads, and the first write path. None of them certifies Marketing, live Agent execution, or a public launch. The [Identity decision log](../../website_management_identity_engine/docs/decisions.tsv) has the full trail from 2026-12-17 to 2026-12-18.
 
 | Phase | Delivery | Commit | What landed | Recorded result |
 |---|---|---|---|---|
@@ -226,7 +229,7 @@ From the repository root, run:
 python website_management_engine/scripts/certify_marketing_intake.py --repo <candidate-path>
 ```
 
-The script checks the candidate's source. It also runs probes when the candidate's intake function accepts a test store and forwarder; otherwise the result is static. **A static pass is not runtime certification.** The last assessment covered `marketing_engine` at `63d82fc` on 2026-12-23; the [full report](website_management_engine/docs/MARKETING_CERTIFICATION.md) has the findings.
+The script checks the candidate's source. It also runs probes when the candidate's intake function accepts a test store and forwarder; otherwise the result is static. **A static pass is not runtime certification.** The last assessment covered `marketing_engine` at `63d82fc` on 2026-12-23; the [full report](../../website_management_engine/docs/MARKETING_CERTIFICATION.md) has the findings.
 
 | Check | Required proof | Last result |
 |---|---|---|
@@ -252,7 +255,7 @@ These are the integration questions the Workbench raised before it could go live
 | GW-C6 | Is the optional A2A chat relay usable? | Open | Needs a verified A2A path |
 | GW-C7 | Do consumers match the Engine schema? | Workbench mirror matches the snapshot | Confirm the deployed schema digest |
 
-The [Workbench checklist](website_management_workbench/docs/GATEWAY_CONFIRMATION_CHECKLIST.md) holds the detail.
+The [Workbench checklist](../../website_management_workbench/docs/GATEWAY_CONFIRMATION_CHECKLIST.md) holds the detail.
 
 ## Architecture decisions
 
