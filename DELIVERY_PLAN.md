@@ -4,8 +4,9 @@
 
 This page is the single source for cross-project status, decisions, owners, evidence, and release gates. The [feature guide](docs/FEATURE_GUIDE.md) explains what each feature does. Each project's own plan covers its design and tests.
 
-Last reviewed: 2026-12-26, at HEAD of `main` (`8eeef48`).
-Last tested: 2026-12-26. The latest counts that produced the table in [Phase boundary and live counts](#phase-boundary-and-live-counts) came from the most recent per-project suite runs on the workstation.
+Last reviewed: 2026-12-26.
+Last tested: 2026-12-26. `python scripts/check_doc_links.py` exited with 0.
+Last tested in a browser: 2026-12-26. The results are in [What was tested on 2026-12-26](PLATFORM_STATUS.md#what-was-tested-on-2026-12-26) on the status page.
 
 A reviewer checks this page when a phase boundary moves, when the live counts change by more than ten, or after a tested delivery.
 
@@ -53,7 +54,9 @@ The workbench runs outside compose on port 3199. It signs in through the gateway
 
 ## Operator's browser proof
 
-The harness lives in `e2e-driver/`. Run `node drive_verify_platform.js` from there to replay. The verify-platform skill at `website_management_platform/skills/verify-platform/` keeps the doctor, the sign-in/sign-out feature, and the harness.
+The browser scripts are in `e2e-driver/` on the workstation, and no repository holds them. The [verify-platform skill](skills/verify-platform/SKILL.md) holds the doctor, the sign-in and sign-out recipe, and the list of scripts.
+
+The rows below passed at the phase 7 closure on 2026-12-25.
 
 | Plan row | Status |
 |---|---|
@@ -65,6 +68,8 @@ The harness lives in `e2e-driver/`. Run `node drive_verify_platform.js` from the
 | I-WB-06 tenant admin adds an account; that account signs in and sees the tenant | PASS |
 | I-WB-07 tenant admin gets permission-denied on /admin/tenants and /admin/platform-admins | PASS |
 | W-03 decision recorded by the signed-in person | PASS (14 of 14 checks: replay refused, stale hash refused, foreign origin refused, signed-out post refused) |
+
+No run on 2026-12-26 covered every row. Sign-in, tenant choice and sign-out passed in Edge 159 for `e2e-admin@example.test`, and the account creation script passed. The content decision script and the script that opens the operator screens were not run. Both scripts need `rulecheck-admin@example.test`, and that account is not in the database. The [status page](PLATFORM_STATUS.md#what-was-tested-on-2026-12-26) lists every result.
 
 ### What the Operator's browser does not yet prove
 
@@ -95,14 +100,7 @@ The local build phases are 0, 1, 2, and 7. Phases 0 to 2 brought the operations 
 | Phase 2 — Other projects | Closed |
 | Phase 7 — Platform docs and Edge proof | Closed |
 
-The numbers below are the test counts at the last reviewed HEAD. They drift as projects land tests. They are not a release gate.
-
-| Project | Tests | Result |
-|---|---|---|
-| Identity | 176 | pass |
-| Engine | 216 | pass |
-| Workbench | 429 passed, 31 skipped (460 total) | pass |
-| Agent | 118 | pass |
+The test counts of each project are in the [live counts of the status page](PLATFORM_STATUS.md#live-counts). That page holds the only copy. Update the counts there.
 
 ## Phases that closed locally
 
@@ -189,7 +187,7 @@ The agent's plan enumerates 20 skills covering assistant, lead recovery, content
 | Administration screens (tenants, accounts, members, platform admins) | Wired |
 | Nine screens reading live Engine records | Wired |
 | Content decision (W-03) | Wired |
-| Capability guards across the operator surface (W-08) | **Deferred** — currently refused inline; per-screen capability check pending |
+| Capability guards across the operator surface (W-08) | Wired locally. The Workbench plan lists W-08 as delivered, and its test passes (4 of 4, 2026-12-26). |
 | Site picker, pagination, assistant setup | Deferred |
 | Authorized Marketing inbox | Deferred |
 
@@ -359,6 +357,7 @@ These numbers follow the architecture's rollout phases. They are not the same as
 | 2026-12-24 | Identity plan and schema parity is checked by script, and consumer snapshots are pinned. Contract changes need coordinated evidence. |
 | 2026-12-24 | Per-screen capability guards in the Workbench are deferred as W-08. Verify both route and action authorization before widening access. |
 | 2026-12-25 | The cross-project status, owner handoff, phase-1 snapshot and gap analysis files are folded into this delivery plan. Five markdown files become one. |
+| 2026-12-26 | Capability guards (W-08) are wired locally. The Workbench plan lists W-08 as delivered, and its test passes on the workstation. |
 
 ## Keeping this plan current
 

@@ -1,9 +1,9 @@
 # Continuumint platform
 
-**Public pilot: not approved.** This repo holds the platform project: the cross-project docs, the ADRs, the schema drift check, and the verify-platform skill.
+**Public pilot: not approved.** This repo holds the platform project: the cross-project docs, the ADRs, the checks in `scripts/`, and the verify-platform skill.
 
-Last reviewed: 2026-12-26, at HEAD of `main` (`9f91b83`).
-Last tested: 2026-12-26, against the platform's own checks (`scripts/check_schema_drift.py`, the verify-platform skill, and the live counts in the [delivery plan](DELIVERY_PLAN.md#phase-boundary-and-live-counts)).
+Last reviewed: 2026-12-26.
+Last tested: 2026-12-26. `check_schema_drift.py` and `check_doc_links.py` each exited with 0.
 
 Continuumint is a multi-tenant website operations platform. A team configures a site, answers visitors from approved content, receives leads that visitors have consented to share, and improves the site through human review.
 
@@ -33,25 +33,27 @@ The Marketing Engine is a separate system outside GitHub. It will own visitor co
 
 ## Run the platform checks locally
 
-The platform repo ships one runtime check: the Identity plan vs schema drift check. It works from any working directory because it resolves paths from its own location.
+The platform repo ships the checks below. Each works from any working directory, because each resolves its paths from its own location.
 
 ```sh
 python scripts/check_schema_drift.py
+python scripts/check_doc_links.py
 ```
 
-| Exit code | Meaning |
-|---|---|
-| `0` | The plan and schema match |
-| `1` | They differ; the output lists each missing or extra operation |
-| `2` | An input file was not found |
+| Script | Exit code 0 | Exit code 1 |
+|---|---|---|
+| `check_schema_drift.py` | The Identity plan and its schema snapshot list the same operations | At least one operation is in one file and not the other. The output lists each one. |
+| `check_doc_links.py` | Every relative link in the Markdown files resolves inside this repository | A link leaves the repository or points at a file or a heading that does not exist. The output lists each link. |
 
-Run it whenever you change the Identity schema or sections 8.1 and 8.2 of its plan.
+The schema drift check exits with 2 when an input file is missing.
 
-## Replay the Workbench sign-in/sign-out proof
+Run the schema drift check when you change the Identity schema or sections 8.1 and 8.2 of its plan. Run the link check after you edit any Markdown file.
 
-The verify-platform skill lands at `skills/verify-platform/`. Its `SKILL.md` is the entry point, `features/sign-in-sign-out.md` is the operator console proof, and `features/README.md` lists the available features.
+## Replay the Workbench sign-in and sign-out proof
 
-The Workbench sign-in/sign-out harness still lives at `e2e-driver/` in the Workbench repo. The skill on this repo is the documentation; the harness is the runner.
+The [verify-platform skill](skills/verify-platform/SKILL.md) explains how to start the stack, run the doctor, run the browser scripts, and keep the proof. Its [sign-in and sign-out recipe](skills/verify-platform/features/sign-in-sign-out.md) is the only feature with a recipe.
+
+The browser scripts are in `e2e-driver/` on the workstation. No repository holds them.
 
 ## Where information lives
 

@@ -2,8 +2,8 @@
 
 **Public pilot: not approved.** The platform runs locally. It has not been proven with a real Marketing service, a live model, or a deployment that enforces tenant isolation in the database.
 
-Last reviewed: 2026-12-26, at HEAD of `main` (`6ce3690`).
-Last tested: 2026-12-26, against the [schema drift check](#how-to-verify-locally).
+Last reviewed: 2026-12-26.
+Last tested: 2026-12-26. `check_schema_drift.py` and `check_doc_links.py` each exited with 0.
 
 This plan is the platform project. The cross-project delivery plan at [`../DELIVERY_PLAN.md`](../DELIVERY_PLAN.md) is the source of truth for delivery status, blockers, owner decisions, and the acceptance evidence register. The platform project adds the operational runbook that lives only here.
 
@@ -12,7 +12,7 @@ This plan is the platform project. The cross-project delivery plan at [`../DELIV
 The platform project holds the cross-project documentation layer and the operational runbook for the platform itself. It owns:
 
 - The cross-project docs that live in this repo: the [delivery plan](../DELIVERY_PLAN.md), the [feature guide](FEATURE_GUIDE.md), the [glossary](glossary.md), and the [ADRs](adrs/).
-- The schema drift check at `scripts/check_schema_drift.py`. This is the only runtime check this repo ships.
+- The checks in `scripts/`. `check_schema_drift.py` compares the Identity plan with its schema snapshot. `check_doc_links.py` fails when a relative link in a Markdown file does not resolve inside this repository.
 - The verify-platform skill at `../skills/verify-platform/`.
 
 The platform project does not own business logic. The four code projects and one deployment project each keep authority on their own code, tests, and runbook in their own repos. See [ADR 0001](adrs/0001-platform-status-source-of-truth.md) for what each document in the platform owns.
@@ -24,6 +24,7 @@ The platform project does not own business logic. The four code projects and one
 3. **The platform sits beside four code projects and one deployment project.** Each sibling has its own repo, its own `AGENTS.md`, and its own `docs/DEVELOPMENT_PLAN.md`. The platform holds the cross-project docs and the operational runbook.
 4. **The gateway is wiring, not business logic.** It owns the compose stack, the route registry, and the auth boundary. See [ADR 0002](adrs/0002-gateway-development-plan.md).
 5. **The platform repo is standalone.** Cross-project references point at sibling GitHub repos instead of relative paths into a monorepo. The README holds the table of siblings.
+6. **A link into a sibling repository is a full GitHub URL.** `check_doc_links.py` fails on a relative link that leaves this repository.
 
 ## Repository layout
 
@@ -34,6 +35,7 @@ The platform project does not own business logic. The four code projects and one
 | `docs/glossary.md` | Shared vocabulary |
 | `docs/adrs/` | Accepted architecture decisions |
 | `scripts/check_schema_drift.py` | Identity plan vs schema drift check |
+| `scripts/check_doc_links.py` | Fails when a relative link in a Markdown file does not resolve inside the repository |
 | `skills/verify-platform/` | Doctor, sign-in/sign-out feature map, harness pointers |
 | `README.md` | New-contributor entry point |
 | `../DELIVERY_PLAN.md` | Cross-project delivery plan (status, owners, blockers, evidence, phases, gaps, decisions, recovery) |
@@ -53,11 +55,12 @@ The OMP sidecar is optional. Bring it up under the `omp` profile: `docker compos
 
 ## How to verify locally
 
-The platform repo ships one runtime check. The full per-project suites live in their own repos; the [README](../README.md#where-information-lives) lists where to find each one.
+The platform repo ships the checks in the table below. The full per-project suites live in their own repos. The [README](../README.md#where-information-lives) says where to find each one.
 
 | Check | Command | Where |
 |---|---|---|
 | Schema drift | `python scripts/check_schema_drift.py` | from any working directory |
+| Document links | `python scripts/check_doc_links.py` | from any working directory |
 
 Exit codes are documented in the [README](../README.md#run-the-platform-checks-locally).
 

@@ -2,8 +2,9 @@
 
 **Public pilot: not approved.** Each feature is described by what runs today, the code path that proves it, and what to verify before the pilot opens intake.
 
-Last reviewed: 2026-12-26, at HEAD of `main` (`3d46738`).
-Last tested: 2026-12-26. The latest run that produced the per-project counts is the [delivery plan's Phase boundary and live counts section](../DELIVERY_PLAN.md#phase-boundary-and-live-counts).
+Last reviewed: 2026-12-26.
+Last tested: 2026-12-26. `python scripts/check_doc_links.py` exited with 0.
+Last tested in a browser: 2026-12-26. The browser checks of that day are in [What was tested on 2026-12-26](../PLATFORM_STATUS.md#what-was-tested-on-2026-12-26). The features below were not each tested on that day.
 
 ## Worked workflows and edge cases
 

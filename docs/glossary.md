@@ -2,8 +2,8 @@
 
 **Public pilot: not approved.** This glossary defines terms used across the platform. Some entries are written for the reader who knows one project but not another. Each says how the term is used here and points at the source when the meaning differs from the industry default.
 
-Last reviewed: 2026-12-26, at HEAD of `main` (`b38077d`).
-Last tested: 2026-12-26, against the [delivery plan's Shared vocabulary section](../DELIVERY_PLAN.md#shared-vocabulary).
+Last reviewed: 2026-12-26.
+Last tested: 2026-12-26. `python scripts/check_doc_links.py` exited with 0.
 
 ## Tenant and site
 
@@ -97,4 +97,4 @@ Authentication says who a caller is. Authorization says what a caller may reach.
 
 ## Capability
 
-A single thing a principal may do. Capability guards are per-screen and per-action in the Workbench (W-08, deferred). Capability mapping from plan §2 roles is also deferred until the data shape settles.
+A single thing a principal may do. In the Workbench, each operator screen checks the signed-in person before it reads anything (W-08). The map from plan §2 roles to capabilities is deferred until the data shape settles.
