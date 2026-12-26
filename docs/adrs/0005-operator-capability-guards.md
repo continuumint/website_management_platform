@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted 2026-12-24.
+Accepted 2026-12-24. The deferral has ended.
+
+The Workbench plan lists W-08 as delivered, with `tests/features/capability-guards.test.tsx` as its test. That test passed 4 of 4 on the workstation on 2026-12-26.
 
 ## Context
 

@@ -2,7 +2,9 @@
 
 ## Status
 
-Accepted 2026-12-24.
+Accepted 2026-12-24. Superseded 2026-12-26.
+
+Each project now has its own repository, so no monorepo `README.md` exists. The `README.md` of this repository is the entry point for the platform documents.
 
 ## Context
 
