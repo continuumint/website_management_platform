@@ -7,7 +7,7 @@ description: "Check the website-management platform end to end in a real browser
 
 Use the platform the way a person does, and keep proof of what happened. This runs against a **local test stack only**. It signs in and changes records.
 
-**This skill works only on the original workstation.** The browser scripts, `C:/Users/bibo7/e2e-driver/`, are outside this repository. Paths below start at the repository root unless they are complete.
+**This skill works only on the original workstation.** The browser scripts, `C:/Users/bibo7/e2e-driver/`, are in no repository. The six project folders sit together in `C:/Users/bibo7/gitrepo/continuumint/`. Paths below start in that folder unless they are complete.
 
 | Part | Address |
 |---|---|
@@ -52,10 +52,18 @@ It checks the gateway, sign-in, the Workbench, both databases and Redis. Continu
 | Check fails | Try |
 |---|---|
 | `gateway-health` | `docker compose logs gateway` |
-| `identity-login-probe` | Check that the test account exists and is not locked |
+| `identity-login-probe` | Read the newest sign-in attempts. Use the command below the table |
 | `workbench-sign-in` | Start the Workbench on port 3199. A working page returns 200. |
 | `database-wme`, `database-wmi` | `docker compose ps postgres` |
 | `redis-ping` | `docker compose ps redis` |
+
+Read the newest sign-in attempts with this command:
+
+```sh
+docker exec website-management-postgres psql -U wme -d wmi -At -c "select account, status, created_at from tenant_user_login_attempt order by created_at desc limit 10"
+```
+
+`FAILED_NO_USER` means that the account is not in the database. `FAILED_INVALID_PASSWORD` means that the account no longer accepts the password that the script holds. Do not create an account or change a password to make a check pass. Report the missing account to the owner of the stack.
 
 The gateway loads Python code when it starts. After a code change, run `docker compose restart gateway`.
 
@@ -65,17 +73,26 @@ The gateway loads Python code when it starts. After a code change, run `docker c
 
 Run each with `node C:/Users/bibo7/e2e-driver/<script>`.
 
-| Script | Proves |
-|---|---|
-| `drive_workbench_edge.js` | Sign-in and tenant choice |
-| `drive_register_edge.js` | Account creation |
-| `drive_authz_edge.js` | Permission checks |
-| `drive_phase5_edge.js` | Operator screens show Engine records |
-| `drive_phase6_edge.js` | A content decision is saved |
+| Script | Proves | Signs in as | Exits with 1 after a failed check |
+|---|---|---|---|
+| `drive_verify_platform.js` | Sign-in, tenant choice and sign-out | `rulecheck-admin@example.test` | Yes |
+| `drive_workbench_edge.js` | Sign-in and tenant choice | `e2e-admin@example.test` | No |
+| `drive_register_edge.js` | Account creation | `e2e-admin@example.test` | No |
+| `drive_authz_edge.js` | Permission checks | `e2e-admin@example.test` | No |
+| `drive_phase5_edge.js` | Operator screens show Engine records | `rulecheck-admin@example.test` | Yes |
+| `drive_phase6_edge.js` | A content decision is saved | `rulecheck-admin@example.test` | Yes |
 
-Each prints `PASS` or `FAIL` for every check and exits with 0 only if all pass.
+Read the output of a script that exits with 0 after a failed check. Its exit code does not report the failure.
 
-**Test account:** `rulecheck-admin@example.test`. The scripts contain its password. Do not copy it into documents, reports or screenshots, and never use it outside this local stack.
+Start `node C:/Users/bibo7/e2e-driver/proxy.js` before you run `drive_register_edge.js` or `drive_authz_edge.js`. Both scripts stop with `ERR_CONNECTION_REFUSED` on port 8001 without it. `proxy.js` has no access control, so stop it after use.
+
+Both scripts call the gateway from a page in the browser. They do not open the Workbench screens.
+
+`drive_workbench_edge.js` expects `/overview` after sign-in. `e2e-admin@example.test` lands on `/scope`, so the script prints `redirected to /overview: false` after a successful sign-in.
+
+`drive_register_edge.js` adds one tenant and one account to the Identity database on every run.
+
+**Test accounts:** the scripts sign in as `rulecheck-admin@example.test` or `e2e-admin@example.test`. Each script contains the password of its account. Do not copy a password into documents, reports or screenshots, and never use one outside this local stack.
 
 **Test data:** if a script needs records, run the Engine's [seed script](https://github.com/continuumint/website_management_engine/blob/master/scripts/seed_demo.py) first. It needs `DATABASE_URL` and a registered tenant:
 
@@ -100,7 +117,7 @@ Copy `drive_phase6_edge.js` and change the steps. Take selectors from the page's
 Screenshots go to `C:/Users/bibo7/e2e-driver/shots_phase<N>/`. A pass needs all of these:
 
 - a screenshot of each named step
-- a `PASS` line for each check
+- a passing line for each check in the output of the script
 - a database count that changed as expected, such as one more decision
 - exit code 0
 

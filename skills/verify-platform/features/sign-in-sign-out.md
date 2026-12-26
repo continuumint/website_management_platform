@@ -39,4 +39,10 @@ Take a full-page screenshot after each step.
 - **Submit through the page.** The sign-in form is a Next.js server action, so a hand-made request may do nothing.
 - **Repeated wrong passwords can lock the account.** Try one wrong password per run. `unlock.js` does not unlock `rulecheck-admin`.
 - **Sign-out answers with a redirect (303).** Wait for the browser to reach `/sign-in` before you check the cookie.
-- **A missing cookie proves only that this browser signed out.** To prove that the server ended the session, use its token again and confirm that it is refused. No script does this yet.
+- **A missing cookie proves only that this browser signed out.** To prove that the server ended the session, count the live sessions of the account before sign-in and after sign-out. The count rises by one and then returns to its first value. Use the query below this list. No script in `e2e-driver/` runs the query yet.
+
+Count the live sessions of one account with this query. Replace `<account>` with the email of the account:
+
+```sh
+docker exec website-management-postgres psql -U wme -d wmi -At -c "select count(*) from tenant_user_session s join tenant_user u on u.id = s.user_id where u.email = '<account>' and s.revoked_at is null and s.deleted_at is null"
+```
