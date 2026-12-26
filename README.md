@@ -111,7 +111,8 @@ Run it whenever you change the Identity schema or sections 8.1 and 8.2 of its pl
 |---|---|
 | Is it ready? What is blocked? Who decides? | [Delivery plan](docs/DEVELOPMENT_PLAN.md) |
 | What does a feature do, and how do I check it? | [Feature guide](docs/FEATURE_GUIDE.md) |
-| What does a term mean? | [Shared vocabulary](docs/DEVELOPMENT_PLAN.md#shared-vocabulary) |
+| What does a term mean? | [Glossary](docs/glossary.md) |
+| What is live right now? | [Platform status](PLATFORM_STATUS.md) |
 | How is a project designed, and what tests prove it? | That project's plan |
 | What must I not break in a project? | That project's `AGENTS.md` and `CODING_STANDARDS.md` |
 | How do I deploy or recover? | [Gateway README](../docker-website-management-gateway/README.md), [Engine operations runbook](../website_management_engine/docs/OPERATIONS_RUNBOOK.md) |
