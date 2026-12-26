@@ -34,6 +34,7 @@ The platform project does not own business logic. The four code projects and one
 | `docs/FEATURE_GUIDE.md` | Feature-by-feature behaviour, with the route or operation that proves each |
 | `docs/glossary.md` | Shared vocabulary |
 | `docs/adrs/` | Accepted architecture decisions |
+| `docs/audit/` | The decision record of each recovery run |
 | `scripts/check_schema_drift.py` | Identity plan vs schema drift check |
 | `scripts/check_doc_links.py` | Fails when a relative link in a Markdown file does not resolve inside the repository |
 | `skills/verify-platform/` | Doctor, sign-in/sign-out feature map, harness pointers |

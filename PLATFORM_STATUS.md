@@ -28,6 +28,8 @@ No project test suite ran on 2026-12-26. The table gives the newest count of eac
 | Workbench | 429 passed and 31 skipped | The status page at the phase 7 closure |
 | Agent | 125 passed | A kept log of the lead recovery run |
 
+The [decision record of the lead recovery run](docs/audit/2026-12-26-lead-recovery-decisions.md) is in this repository.
+
 The Engine also passed 163 tests and skipped 58 in its offline suite during the lead recovery run. The logs of that run are in `e2e-driver/.audit/phase9-logs/` on the workstation.
 
 The numbers drift as projects land tests. They are not a release gate.

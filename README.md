@@ -27,6 +27,7 @@ The Marketing Engine is a separate system outside GitHub. It will own visitor co
 | See what each feature does today | [Feature guide](docs/FEATURE_GUIDE.md) |
 | Check status, blockers and open decisions | [Delivery plan](DELIVERY_PLAN.md) |
 | Look up a term | [Glossary](docs/glossary.md) |
+| Read why the lead recovery run made each decision | [Lead recovery decisions](docs/audit/2026-12-26-lead-recovery-decisions.md) |
 | Understand an architecture decision | [ADRs](docs/adrs/) |
 | Change the platform docs | This repo, plus the [delivery plan](DELIVERY_PLAN.md)'s "Keeping this plan current" rule |
 | Change code in a sibling project | That project's own repo, its `AGENTS.md`, then its `docs/DEVELOPMENT_PLAN.md` |
