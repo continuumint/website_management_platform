@@ -1,5 +1,10 @@
 # Continuumint feature guide
 
+**Public pilot: not approved.** Each feature is described by what runs today, the code path that proves it, and what to verify before the pilot opens intake.
+
+Last reviewed: 2026-12-26, at HEAD of `main` (`3d46738`).
+Last tested: 2026-12-26. The latest run that produced the per-project counts is the [delivery plan's Phase boundary and live counts section](../DELIVERY_PLAN.md#phase-boundary-and-live-counts).
+
 ## Worked workflows and edge cases
 
 These are illustrative acceptance scenarios, not claims that live integrations have passed. The feature inventory below identifies the implemented interface for each step. Use synthetic tenants and contacts when exercising them.
@@ -95,13 +100,11 @@ These are illustrative acceptance scenarios, not claims that live integrations h
 
 **Current boundary:** scheduled jobs are paused and need a deployment scheduler; the receipt sweep needs an injected certified lookup. A healthy HTTP endpoint alone does not prove module readiness.
 
-This guide lists the platform's 52 features. For each one it says what happens today and what to check next. For launch status, blockers and owner decisions, see the [delivery plan](DEVELOPMENT_PLAN.md).
+This guide lists the platform's 52 features. For each one it says what happens today and what to check next. For launch status, blockers and owner decisions, see the [delivery plan](../DELIVERY_PLAN.md).
 
 **What works today:** an administrator can register a tenant, manage accounts, inspect site records and decide a content review.
 
 **What does not:** a visitor cannot yet have a live conversation that ends with a contact in an operator's inbox. A saved configuration is not a running assistant, and a recorded handoff is not a contact you can retrieve.
-
-**Reviewed at `fdbdb64`** · 5 projects · 18 Workbench pages · 100 GraphQL operations (9 queries and 25 mutations in Identity, 31 queries and 35 mutations in the Engine)
 
 ## Find what you need
 
@@ -303,4 +306,4 @@ Use synthetic contacts on a disposable site. Base the launch decision on one com
 | 5. Interrupt delivery | Simulate a lost response and a worker stop after the remote commit. Recover by the same key without duplicate contacts or CRM delivery. | Engine, Agent and Marketing |
 | 6. Retrieve and reconcile | The Website handoff matches the Marketing receipt. An authorized operator retrieves the contact; another tenant cannot. Repeat after a restore. | Marketing and operations |
 
-**Release decision:** keep public intake disabled until these checks and the [owner decisions](DEVELOPMENT_PLAN.md#owner-decisions-and-evidence) are recorded against the intended deployment. The pilot does not need publishing, social distribution or paid advertising.
+**Release decision:** keep public intake disabled until these checks and the [owner decisions](../DELIVERY_PLAN.md#owner-decisions-and-evidence) are recorded against the intended deployment. The pilot does not need publishing, social distribution or paid advertising.
