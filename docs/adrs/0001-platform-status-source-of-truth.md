@@ -10,7 +10,7 @@ Each project has its own `docs/DEVELOPMENT_PLAN.md`. The platform folder once he
 
 ## Decision
 
-`website_management_platform/DELIVERY_PLAN.md` is the single cross-project source of truth for delivery status, owners, evidence, and release gates. It sits next to this ADR inside the platform project. It points at the [feature guide](FEATURE_GUIDE.md), the [glossary](glossary.md), and the per-project plans. It names the phase boundary, the live counts, the blockers, the owner decisions, the architecture decisions, and the acceptance evidence register.
+`website_management_platform/DELIVERY_PLAN.md` is the single cross-project source of truth for delivery status, owners, evidence, and release gates. It sits next to this ADR inside the platform project. It points at the [feature guide](../FEATURE_GUIDE.md), the [glossary](../glossary.md), and the per-project plans. It names the phase boundary, the live counts, the blockers, the owner decisions, the architecture decisions, and the acceptance evidence register.
 
 The platform folder no longer keeps a separate status, owner, history or gap file. Those sections live inside `DELIVERY_PLAN.md`. The cross-project reader has one place to look.
 

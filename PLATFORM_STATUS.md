@@ -5,7 +5,7 @@
 Last reviewed: 2026-12-26, at HEAD of `main` (`0a2262c`).
 Last tested: 2026-12-26, against the live counts table below. The numbers come from the most recent per-project suite runs on the workstation.
 
-This page is the live cross-project status snapshot per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md). The full cross-project source of truth lives in the [delivery plan](../DELIVERY_PLAN.md).
+This page is the live cross-project status snapshot per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md). The full cross-project source of truth lives in the [delivery plan](DELIVERY_PLAN.md).
 
 ## Phase boundary
 
@@ -41,6 +41,6 @@ The workbench runs outside compose on port 3199. It signs in through the gateway
 
 ## Update rule
 
-Update this page when a phase boundary moves or when the live counts change by more than ten. Per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md), update the [delivery plan](../DELIVERY_PLAN.md) and the per-project plan when a delivery lands. Do not edit this page when only a feature's behaviour changes; that goes in the [feature guide](docs/FEATURE_GUIDE.md).
+Update this page when a phase boundary moves or when the live counts change by more than ten. Per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md), update the [delivery plan](DELIVERY_PLAN.md) and the per-project plan when a delivery lands. Do not edit this page when only a feature's behaviour changes; that goes in the [feature guide](docs/FEATURE_GUIDE.md).
 
 When the live counts drift from the snapshot above by more than ten, update the table and add a new "Last reviewed" date.

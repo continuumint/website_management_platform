@@ -27,7 +27,7 @@ docker compose up -d
 docker compose ps
 ```
 
-Settings are in that folder's `.env`. Never print its secrets. For first-time setup, see the [gateway README](../../docker-website-management-gateway/README.md).
+Settings are in that folder's `.env`. Never print its secrets. For first-time setup, see the [gateway README](https://github.com/continuumint/docker-website-management-gateway/blob/master/README.md).
 
 From `website_management_workbench/`:
 
@@ -77,7 +77,7 @@ Each prints `PASS` or `FAIL` for every check and exits with 0 only if all pass.
 
 **Test account:** `rulecheck-admin@example.test`. The scripts contain its password. Do not copy it into documents, reports or screenshots, and never use it outside this local stack.
 
-**Test data:** if a script needs records, run the Engine's [seed script](../../website_management_engine/scripts/seed_demo.py) first. It needs `DATABASE_URL` and a registered tenant:
+**Test data:** if a script needs records, run the Engine's [seed script](https://github.com/continuumint/website_management_engine/blob/master/scripts/seed_demo.py) first. It needs `DATABASE_URL` and a registered tenant:
 
 ```sh
 python website_management_engine/scripts/seed_demo.py --partition <partition-key>

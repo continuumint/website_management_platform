@@ -9,21 +9,21 @@ Last tested: 2026-12-26, against the [delivery plan's Shared vocabulary section]
 
 A tenant is an organization's private partition in the platform. A tenant may own several sites. The `Part-Id` header selects a tenant the person is allowed to enter; it does not grant access.
 
-The Engine's plan and the Identity plan both identify a tenant by its partition id. See [Identity plan §6](../../website_management_identity_engine/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what) and [Engine plan §8](../../website_management_engine/docs/DEVELOPMENT_PLAN.md).
+The Engine's plan and the Identity plan both identify a tenant by its partition id. See [Identity plan §6](https://github.com/continuumint/website_management_identity_engine/blob/master/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what) and [Engine plan §8](https://github.com/continuumint/website_management_engine/blob/master/docs/DEVELOPMENT_PLAN.md).
 
 ## Platform administrator
 
-A platform administrator manages access across the whole installation. They can create tenants, name other platform administrators, and act on any tenant. Their role row has an empty `tenant_id`. See [Identity plan §6](../../website_management_identity_engine/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what).
+A platform administrator manages access across the whole installation. They can create tenants, name other platform administrators, and act on any tenant. Their role row has an empty `tenant_id`. See [Identity plan §6](https://github.com/continuumint/website_management_identity_engine/blob/master/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what).
 
 ## Tenant administrator
 
-A tenant administrator manages the tenants they belong to. They create accounts that join their tenant at once. They cannot create tenants, name platform administrators, or act on a tenant they do not belong to. See [Identity plan §6](../../website_management_identity_engine/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what).
+A tenant administrator manages the tenants they belong to. They create accounts that join their tenant at once. They cannot create tenants, name platform administrators, or act on a tenant they do not belong to. See [Identity plan §6](https://github.com/continuumint/website_management_identity_engine/blob/master/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what).
 
 ## Person and service principal
 
 A person signs in with a username and password (and a one-time code if their account has one). A person can make decisions.
 
-A service principal, such as an agent or scheduler, does bounded work and cannot approve. The Engine refuses a decision when the principal's name starts with `agent-` or `scheduler-`. See [Engine plan §8](../../website_management_engine/docs/DEVELOPMENT_PLAN.md).
+A service principal, such as an agent or scheduler, does bounded work and cannot approve. The Engine refuses a decision when the principal's name starts with `agent-` or `scheduler-`. See [Engine plan §8](https://github.com/continuumint/website_management_engine/blob/master/docs/DEVELOPMENT_PLAN.md).
 
 ## Handoff
 
@@ -77,7 +77,7 @@ Events saved with a change for later delivery. A saved event does not prove that
 
 ## Gateway confirmation
 
-An integration question that the owning service must answer with evidence. The Workbench raised seven (GW-C1 to GW-C7). Each has a local status and a target-deployment status. See [Workbench checklist](../../website_management_workbench/docs/GATEWAY_CONFIRMATION_CHECKLIST.md).
+An integration question that the owning service must answer with evidence. The Workbench raised seven (GW-C1 to GW-C7). Each has a local status and a target-deployment status. See [Workbench checklist](https://github.com/continuumint/website_management_workbench/blob/master/docs/GATEWAY_CONFIRMATION_CHECKLIST.md).
 
 ## Local-only
 
@@ -85,7 +85,7 @@ Kept in Marketing's own store, with no forwarding to a CRM or provider. Used for
 
 ## WMS (agent command)
 
-The Agent's command-line tool. `wms` drafts, checks, and reconciles work. It has a `live-mode` flag that the Agent refuses when the model and widget are not approved. See [Agent plan §10](../../website_management_agent_system/docs/DEVELOPMENT_PLAN.md).
+The Agent's command-line tool. `wms` drafts, checks, and reconciles work. It has a `live-mode` flag that the Agent refuses when the model and widget are not approved. See [Agent plan §10](https://github.com/continuumint/website_management_agent_system/blob/master/docs/DEVELOPMENT_PLAN.md).
 
 ## Part-Id
 

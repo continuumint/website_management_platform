@@ -138,11 +138,11 @@ The last column recommends a check. It does not claim the check has passed.
 
 | Component | Owns | Does not own |
 |---|---|---|
-| [Identity](../../website_management_identity_engine/schema_snapshot.graphql) | Authentication, sessions, accounts, roles and tenant membership | Website content, or access to contacts in Marketing |
-| [Website Engine](../../website_management_engine/schema_snapshot.graphql) | Site configuration, business records, decisions, handoffs, audit and outbox | The contact inbox, CRM dispatch or provider credentials |
-| [Workbench](../../website_management_workbench/src/app) | Operator administration, tenant-scoped views and explicit human decisions | Automatic approvals, or service credentials in the browser |
-| [Agent](../../website_management_agent_system/src/cli.rs) | Bounded drafting, checking and reconciliation | Human approval, unrestricted database access, or live execution today |
-| [Gateway](../../docker-website-management-gateway/addons/README.md) | Routing, session checks and deployment | Business rules that belong to the services |
+| [Identity](https://github.com/continuumint/website_management_identity_engine/blob/master/schema_snapshot.graphql) | Authentication, sessions, accounts, roles and tenant membership | Website content, or access to contacts in Marketing |
+| [Website Engine](https://github.com/continuumint/website_management_engine/blob/master/schema_snapshot.graphql) | Site configuration, business records, decisions, handoffs, audit and outbox | The contact inbox, CRM dispatch or provider credentials |
+| [Workbench](https://github.com/continuumint/website_management_workbench/tree/master/src/app) | Operator administration, tenant-scoped views and explicit human decisions | Automatic approvals, or service credentials in the browser |
+| [Agent](https://github.com/continuumint/website_management_agent_system/blob/master/src/cli.rs) | Bounded drafting, checking and reconciliation | Human approval, unrestricted database access, or live execution today |
+| [Gateway](https://github.com/continuumint/docker-website-management-gateway/blob/master/addons/README.md) | Routing, session checks and deployment | Business rules that belong to the services |
 | Marketing (external) | Local lead intake, restricted contact retrieval and advertising decisions | Website approval, or forwarding leads to a CRM by default |
 
 ## 1. Accounts and access
@@ -151,7 +151,7 @@ The last column recommends a check. It does not claim the check has passed.
 
 | # | Feature and status | What happens today | What to verify next |
 |---|---|---|---|
-| 01 | First administrator · **Setup** | A deployment operator runs the [bootstrap script](../../website_management_identity_engine/scripts/bootstrap_platform_admin.py) to establish the first platform administrator. This is not open registration. | Repeat bootstrap on an initialized, disposable installation. It must not create another privileged account. |
+| 01 | First administrator · **Setup** | A deployment operator runs the [bootstrap script](https://github.com/continuumint/website_management_identity_engine/blob/master/scripts/bootstrap_platform_admin.py) to establish the first platform administrator. This is not open registration. | Repeat bootstrap on an initialized, disposable installation. It must not create another privileged account. |
 | 02 | Sign-in and lockout · **Console** | `/sign-in` uses `login`. `me` and `authStatus` identify the current account and sign-in state. Unsuccessful login uses a generic refusal. An administrator can unlock an account. | Check wrong password, locked and disabled accounts, then unlock and retry. |
 | 03 | Multi-factor authentication · **Console + API** | `/sign-in/mfa` completes a challenge with `loginWithMfa`. Identity also supports `enableMfa`, `verifyMfa`, `disableMfa` and `adminDisableMfa`. The sign-in page is not a full enrollment or recovery center. | Enroll a factor, sign in, verify the challenge cannot be reused and audit administrator-assisted recovery. |
 | 04 | Session management · **Console + API** | Workbench keeps the selected tenant and session credentials in a sealed server-managed cookie. `refreshToken` rotates credentials; `logout`, `logoutAll` and `forceLogout` end different sets of sessions. | Sign in on two devices. Compare single-session logout with global revocation through the deployed gateway. |
@@ -161,7 +161,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 08 | Membership lifecycle · **Console** | `/admin/members` lists members, adds existing or new accounts, suspends, reactivates and removes membership. Operations: `tenantMembers`, `addUserToTenant`, `updateUserTenantStatus`, `removeUserFromTenant`. | Suspend one membership of a multi-tenant user. Access to the other tenant should remain intact. |
 | 09 | Platform roles · **Console** | `/admin/platform-admins` grants or revokes the platform role. Identity exposes `roles`, `userRoles`, `assignUserRole` and `revokeUserRole`. This is distinct from adding a tenant member. | Confirm a tenant administrator cannot manage platform roles. Verify the audit record names the acting administrator. |
 
-**Evidence:** [Identity access tests](../../website_management_identity_engine/website_management_identity_engine/tests/test_i_ten_01_tenant_access.py) · [Workbench admin actions](../../website_management_workbench/tests/admin-actions.test.ts) · [Session tests](../../website_management_workbench/tests/session.test.ts). Run the Identity suite only against disposable services: its [fixture](../../website_management_identity_engine/website_management_identity_engine/tests/conftest.py) truncates tables.
+**Evidence:** [Identity access tests](https://github.com/continuumint/website_management_identity_engine/blob/master/website_management_identity_engine/tests/test_i_ten_01_tenant_access.py) · [Workbench admin actions](https://github.com/continuumint/website_management_workbench/blob/master/tests/admin-actions.test.ts) · [Session tests](https://github.com/continuumint/website_management_workbench/blob/master/tests/session.test.ts). Run the Identity suite only against disposable services: its [fixture](https://github.com/continuumint/website_management_identity_engine/blob/master/website_management_identity_engine/tests/conftest.py) truncates tables.
 
 ## 2. Sites and operator navigation
 
@@ -175,7 +175,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 13 | Marketing connections · **View** | `/connections` uses `marketingConnectionsBySite` to show mapped endpoint and partition, permitted operations, contract version and evidence. The screen does not provision the integration. | Prove the mapping points to the correct Marketing tenant and names the certified contract version. |
 | 14 | Error and availability states · **View** | `/states` is a reference gallery for not connected, not available, loading, empty, stale, permission denied, failed, blocked and pending reconciliation. These examples are not live service measurements. | Test each real page with a refused request, an unavailable service and a successful empty result. Keep them visually distinct. |
 
-**Evidence:** [Overview implementation](../../website_management_workbench/src/app/%28operator%29/overview/page.tsx) · [Site scope](../../website_management_workbench/src/server/gateway-scope.ts) · [Membership and site pagination](../../website_management_workbench/src/server/identity-gateway.ts) · [Readiness rules](../../website_management_engine/website_management_engine/queries/site_readiness.py).
+**Evidence:** [Overview implementation](https://github.com/continuumint/website_management_workbench/blob/master/src/app/%28operator%29/overview/page.tsx) · [Site scope](https://github.com/continuumint/website_management_workbench/blob/master/src/server/gateway-scope.ts) · [Membership and site pagination](https://github.com/continuumint/website_management_workbench/blob/master/src/server/identity-gateway.ts) · [Readiness rules](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/queries/site_readiness.py).
 
 ## 3. Visitor assistant
 
@@ -191,7 +191,7 @@ The last column recommends a check. It does not claim the check has passed.
 
 **Example:** the sample policy contains support hours and a returns policy. “When is support open?” can be answered from that material. For an unsupported question, the intended result is an honest fallback, not an invented answer or automatic lead submission.
 
-**Evidence:** [Sample policy](../../website_management_agent_system/config/policy_v1.json) · [Answer selection](../../website_management_agent_system/src/assistant/knowledge_answer.rs) · [Assistant tests](../../website_management_agent_system/tests/assistant_flow.rs).
+**Evidence:** [Sample policy](https://github.com/continuumint/website_management_agent_system/blob/master/config/policy_v1.json) · [Answer selection](https://github.com/continuumint/website_management_agent_system/blob/master/src/assistant/knowledge_answer.rs) · [Assistant tests](https://github.com/continuumint/website_management_agent_system/blob/master/tests/assistant_flow.rs).
 
 ## 4. Lead delivery
 
@@ -206,7 +206,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 24 | Operator handoff history · **View** | `/leads` reads `leadHandoffList`; `leadHandoff` supports an individual lookup. Visible fields include site, connection, time, receipt state, reference and consent version. The page's “Lead inbox” label describes metadata, not contact access. | Rename the screen to “Lead handoffs.” Make pending records actionable and keep contact values out of Website logs and displays. |
 | 25 | Contact retrieval and notifications · **Pending** | Marketing must provide the separately authorized contact inbox. Receiving a receipt does not prove the operator can retrieve the lead. Notification recipients and retention require owner decisions. | Have an authorized operator retrieve the synthetic contact, verify another operator is denied and check the approved notification route. |
 
-**Evidence:** [Engine recovery sweep](../../website_management_engine/website_management_engine/rules/receipt_reconciliation.py) · [Handoff state machine](../../website_management_agent_system/src/marketing/handoff.rs) · [Marketing certification criteria](../../website_management_engine/docs/MARKETING_CERTIFICATION.md) · [Leads view](../../website_management_workbench/src/features/leads/read.ts).
+**Evidence:** [Engine recovery sweep](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/rules/receipt_reconciliation.py) · [Handoff state machine](https://github.com/continuumint/website_management_agent_system/blob/master/src/marketing/handoff.rs) · [Marketing certification criteria](https://github.com/continuumint/website_management_engine/blob/master/docs/MARKETING_CERTIFICATION.md) · [Leads view](https://github.com/continuumint/website_management_workbench/blob/master/src/features/leads/read.ts).
 
 ## 5. Editorial work
 
@@ -221,7 +221,7 @@ The last column recommends a check. It does not claim the check has passed.
 
 **Important distinction:** approving a page does not deploy the website, approve advertising spend or authorize a social post.
 
-**Evidence:** [Content screen](../../website_management_workbench/src/app/%28operator%29/content/page.tsx) · [Decision tests](../../website_management_workbench/tests/content-decision.test.ts) · [Engine governance tests](../../website_management_engine/website_management_engine/tests/test_content_governance.py).
+**Evidence:** [Content screen](https://github.com/continuumint/website_management_workbench/blob/master/src/app/%28operator%29/content/page.tsx) · [Decision tests](https://github.com/continuumint/website_management_workbench/blob/master/tests/content-decision.test.ts) · [Engine governance tests](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/tests/test_content_governance.py).
 
 ## 6. Releases
 
@@ -234,7 +234,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 32 | Deployment ownership · **API + View** | `beginDeployRun`, `renewDeployLease` and `completeDeployRun` control a time-limited worker claim. `deployRunsByManifest` shows history. The console does not launch deployments. | Simulate two workers. A worker with an obsolete claim must not complete another worker's deployment. |
 | 33 | Provider evidence and recovery · **API + Offline** | `appendProviderDeployment` records signed deployment observations. `wms release` includes preflight, observation and reconciliation. Expiry or an unknown result is not proof that deployment failed. | Lose the provider response after deployment. Look up the actual deployed version before retrying and rehearse rollback. |
 
-**Evidence:** [Release mutations](../../website_management_engine/website_management_engine/mutations/release.py) · [Agent release tests](../../website_management_agent_system/tests/release_flow.rs) · [Workbench release tests](../../website_management_workbench/tests/features/release-read.test.tsx).
+**Evidence:** [Release mutations](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/mutations/release.py) · [Agent release tests](https://github.com/continuumint/website_management_agent_system/blob/master/tests/release_flow.rs) · [Workbench release tests](https://github.com/continuumint/website_management_workbench/blob/master/tests/features/release-read.test.tsx).
 
 ## 7. Languages and search
 
@@ -246,7 +246,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 35 | Search and discovery artifacts · **API + Offline + View** | `wms locales artifact` generates outputs such as sitemaps, language-alternate references and `llms.txt`. `putArtifact` and `artifactList` store and retrieve output hashes and provenance. | Compare generated URLs, languages and canonical references against the exact release. Repeated generation should be consistent. |
 | 36 | Cutover preflight · **Offline** | `wms locales preflight` checks coverage without publishing. It does not switch domains or guarantee parity with the old site. | Rehearse language routes, right-to-left layouts where applicable, redirects, missing pages and a reverse cutover. |
 
-**Evidence:** [Locale tests](../../website_management_agent_system/tests/locales_flow.rs) · [Workbench locale tests](../../website_management_workbench/tests/features/locales-read.test.tsx).
+**Evidence:** [Locale tests](https://github.com/continuumint/website_management_agent_system/blob/master/tests/locales_flow.rs) · [Workbench locale tests](https://github.com/continuumint/website_management_workbench/blob/master/tests/features/locales-read.test.tsx).
 
 ## 8. Measurement and improvement
 
@@ -262,7 +262,7 @@ The last column recommends a check. It does not claim the check has passed.
 
 **Example:** a decline in search clicks can motivate a proposed title change. An analyst first checks source completeness and seasonality. An editor may accept the suggestion as a draft. Publishing still requires versioning, review and release authorization.
 
-**Evidence:** [Measurement read logic](../../website_management_workbench/src/features/measurement/read.ts) · [Performance read logic](../../website_management_workbench/src/features/performance/read.ts) · [Proposal acceptance](../../website_management_engine/website_management_engine/mutations/accept_enhancement_proposal.py).
+**Evidence:** [Measurement read logic](https://github.com/continuumint/website_management_workbench/blob/master/src/features/measurement/read.ts) · [Performance read logic](https://github.com/continuumint/website_management_workbench/blob/master/src/features/performance/read.ts) · [Proposal acceptance](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/mutations/accept_enhancement_proposal.py).
 
 ## 9. Social and advertising
 
@@ -275,7 +275,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 44 | Publication and reconciliation · **API + Offline + View** | `beginSocialPublication` claims a destination, `recordSocialPublicationObservation` records the result, `socialPublicationsByVersion` lists outcomes and `reconcileSocialPublication` resolves uncertainty. Live posting is not established. | Simulate one successful destination and one timeout. Never resend the successful post; investigate the uncertain one first. |
 | 45 | Paid advertising · **Pending** | Website Engine holds Marketing connection information. There is no delivered campaign editing, budget approval, spend execution or reporting workflow here. | Keep ads outside the visitor pilot. Require Marketing-owned account, approval, budget and provider checks before adding controls. |
 
-**Evidence:** [Agent social flow](../../website_management_agent_system/tests/social_flow.rs) · [Engine social tests](../../website_management_engine/website_management_engine/tests/test_social.py) · [Agent delivery plan](../../website_management_agent_system/docs/DEVELOPMENT_PLAN.md).
+**Evidence:** [Agent social flow](https://github.com/continuumint/website_management_agent_system/blob/master/tests/social_flow.rs) · [Engine social tests](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/tests/test_social.py) · [Agent delivery plan](https://github.com/continuumint/website_management_agent_system/blob/master/docs/DEVELOPMENT_PLAN.md).
 
 ## 10. Operations and integrations
 
@@ -291,7 +291,7 @@ The last column recommends a check. It does not claim the check has passed.
 | 51 | Monitoring · **Offline** | `wms monitoring` lists, enables, disables and runs `freshness-check`, `stale-source-check` and `recovery-sweep`. These report findings from recorded data. They do not retry publication or resolve uncertain writes automatically. | Configure thresholds and an accountable recipient. Exercise missing data, a stale source and an unresolved handoff separately. |
 | 52 | Contract compatibility · **Setup** | A script checks the Identity plan against its schema. The Workbench mirrors the Engine schema, and the Agent pins a copy and records where it came from. | Run schema generation, consumer checks and integration tests in CI. Report skipped live checks separately from executed tests. |
 
-**Evidence:** [Gateway runbook](../../docker-website-management-gateway/README.md) · [Runtime settings](../../docker-website-management-gateway/scripts/generate_env.py) · [Engine jobs](../../website_management_engine/website_management_engine/rules/__init__.py) · [Agent monitoring](../../website_management_agent_system/src/monitoring/mod.rs) · [Schema drift check](../scripts/check_schema_drift.py).
+**Evidence:** [Gateway runbook](https://github.com/continuumint/docker-website-management-gateway/blob/master/README.md) · [Runtime settings](https://github.com/continuumint/docker-website-management-gateway/blob/master/scripts/generate_env.py) · [Engine jobs](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/rules/__init__.py) · [Agent monitoring](https://github.com/continuumint/website_management_agent_system/blob/master/src/monitoring/mod.rs) · [Schema drift check](../scripts/check_schema_drift.py).
 
 ## Pilot walkthrough
 

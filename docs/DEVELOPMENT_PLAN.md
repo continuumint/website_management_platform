@@ -20,7 +20,7 @@ The platform project does not own business logic. The four code projects and one
 ## Architecture decisions
 
 1. **Single source of truth.** The [delivery plan](../DELIVERY_PLAN.md) carries every cross-project concern: status, owners, blockers, evidence, phases, gaps, decisions, and recovery procedures. This plan covers only the operational runbook and the cross-project documentation layer. See [ADR 0001](adrs/0001-platform-status-source-of-truth.md).
-2. **Plan and schema parity is checked by script.** [`scripts/check_schema_drift.py`](scripts/check_schema_drift.py) compares the Identity plan §8.1 and §8.2 against `website_management_identity_engine/schema_snapshot.graphql`. Run it whenever the Identity schema or the plan changes. See [ADR 0003](adrs/0003-schema-drift-check.md).
+2. **Plan and schema parity is checked by script.** [`scripts/check_schema_drift.py`](../scripts/check_schema_drift.py) compares the Identity plan §8.1 and §8.2 against `website_management_identity_engine/schema_snapshot.graphql`. Run it whenever the Identity schema or the plan changes. See [ADR 0003](adrs/0003-schema-drift-check.md).
 3. **The platform sits beside four code projects and one deployment project.** Each sibling has its own repo, its own `AGENTS.md`, and its own `docs/DEVELOPMENT_PLAN.md`. The platform holds the cross-project docs and the operational runbook.
 4. **The gateway is wiring, not business logic.** It owns the compose stack, the route registry, and the auth boundary. See [ADR 0002](adrs/0002-gateway-development-plan.md).
 5. **The platform repo is standalone.** Cross-project references point at sibling GitHub repos instead of relative paths into a monorepo. The README holds the table of siblings.
