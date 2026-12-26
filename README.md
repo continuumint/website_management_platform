@@ -91,7 +91,7 @@ Set variables with `$env:NAME = "value"` in PowerShell or `export NAME=value` in
 
 ## Check for schema drift
 
-The Identity plan must list exactly the operations in the published schema. From the repository root:
+The Identity plan must list exactly the operations in the published schema. The script resolves its own paths, so it works from any working directory:
 
 ```sh
 python website_management_platform/scripts/check_schema_drift.py

@@ -101,7 +101,7 @@ This guide lists the platform's 52 features. For each one it says what happens t
 
 **What does not:** a visitor cannot yet have a live conversation that ends with a contact in an operator's inbox. A saved configuration is not a running assistant, and a recorded handoff is not a contact you can retrieve.
 
-**Reviewed at `fdbdb64`** · 5 projects · 18 Workbench pages · 100 GraphQL operations (9 queries and 25 mutations in Identity, 31 queries and 35 mutations in the Engine)
+**Reviewed at HEAD of `continuumint/main`.** 5 projects · 18 Workbench pages (18 page routes plus one sign-out API route) · 100 GraphQL operations (9 queries and 25 mutations in Identity, 31 queries and 35 mutations in the Engine). Test counts: 176 Identity tests, 213 Engine tests, 460 Workbench tests (429 passed, 31 skipped live-engine harness), 118 Agent tests.
 
 ## Find what you need
 

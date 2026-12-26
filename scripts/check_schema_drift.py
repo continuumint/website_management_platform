@@ -1,18 +1,16 @@
 """Compare the Identity schema snapshot against sections 8.1 and 8.2 of the plan.
 
-The plan's section 8.1 lists every query and section 8.2 lists every mutation. Their first
-column is the operation name in backticks. The snapshot has `type Query { ... }` and
-`type Mutations { ... }` blocks. Field names appear at two-space indent, with arguments
-either as a parenthesised list (field(arg: Type)) or as a scalar shape (field: Type).
+The script resolves its default paths from its own location, so it works
+when run from any working directory. Pass --snapshot and --plan to override.
 
-A mismatch is one operation that the snapshot has but the plan does not, or vice versa.
-The script exits 0 if the two match, 1 if they differ, 2 if an input is missing or
-malformed.
+Exit codes:
+    0  plan and snapshot match
+    1  drift detected
+    2  input file missing or malformed
 
-Usage: python scripts/check_schema_drift.py
-Reads:
-  - website_management_identity_engine/schema_snapshot.graphql
-  - website_management_identity_engine/docs/DEVELOPMENT_PLAN.md
+Usage:
+    python scripts/check_schema_drift.py
+    python scripts/check_schema_drift.py --snapshot path/to/snapshot.graphql
 """
 
 from __future__ import annotations
@@ -23,31 +21,51 @@ import sys
 from pathlib import Path
 
 
+SCRIPT_DIR = Path(__file__).resolve().parent
+# The script lives at website_management_platform/scripts/, two folders
+# below the repository root.
+REPO_ROOT = SCRIPT_DIR.parents[1]
+DEFAULT_SNAPSHOT = (
+    REPO_ROOT / "website_management_identity_engine" / "schema_snapshot.graphql"
+)
+DEFAULT_PLAN = (
+    REPO_ROOT / "website_management_identity_engine" / "docs" / "DEVELOPMENT_PLAN.md"
+)
+
+
+DOCSTRING_MARK = chr(34) * 3
+
+
 def field_names(type_body: str) -> list[str]:
     """Return GraphQL field names declared at two-space indent in a type body.
 
-    Each line starts with two spaces and a GraphQL identifier. The line may then hold a
-    parenthesised argument list, a colon and a return type, or both. Names that are merely
-    inline type references (e.g. `Platform` inside a longer signature line that did not
-    start with two-space indent) are skipped.
+    Captures both scalar-shaped fields (no parens) and function-shaped
+    fields (with parens). Skips lines inside docstrings, which are
+    description text and not declarations.
     """
     names: list[str] = []
+    in_docstring = False
     for line in type_body.splitlines():
-        match = re.match(r"^\s{2}([A-Za-z_]\w*)\b(.*)$", line)
-        if not match:
+        marker_count = line.count(DOCSTRING_MARK)
+        if marker_count > 0:
+            if marker_count >= 2:
+                # Open and close on the same line; state is unchanged.
+                continue
+            in_docstring = not in_docstring
             continue
-        name = match.group(1)
-        rest = match.group(2).lstrip()
-        if rest.startswith("(") or rest.startswith(":"):
-            names.append(name)
+        if in_docstring:
+            continue
+        match = re.match(r"^\s{2}([A-Za-z_][A-Za-z0-9_]*)", line)
+        if match:
+            names.append(match.group(1))
     return names
 
 
 def find_type_body(text: str, type_name: str) -> str:
     pattern = rf"^\s*type\s+{re.escape(type_name)}\s*\{{(?P<body>.*?)\n\}}"
-    match = re.search(pattern, text, re.DOTALL | re.MULTILINE)
+    match = re.search(pattern, text, re.MULTILINE | re.DOTALL)
     if not match:
-        raise ValueError(f"Could not find `type {type_name} {{ ... }}` in snapshot")
+        raise ValueError(f"type {type_name!r} not found in snapshot")
     return match.group("body")
 
 
@@ -58,27 +76,32 @@ def extract_snapshot(text: str) -> tuple[list[str], list[str]]:
 
 
 def find_section_body(text: str, heading: str) -> str:
-    """Return the body of a section delimited by `^### ` headings, starting at `heading`."""
-    pattern = re.compile(r"^### ", re.MULTILINE)
-    starts = [m.start() for m in pattern.finditer(text)]
+    """Return the body of a section that begins with `heading`.
+
+    heading is the full section line including its leading triple-hash and
+    space, e.g. "### 8.1 Queries". The body runs from the end of that line
+    until the next line beginning with "### ", or the end of the file.
+    """
     heading_start = text.find(heading)
     if heading_start < 0:
-        raise ValueError(f"Section heading not found: {heading}")
+        raise ValueError(f"heading {heading!r} not found in plan")
     heading_end = heading_start + len(heading)
-    next_start_candidates = [s for s in starts if s > heading_end]
-    section_end = next_start_candidates[0] if next_start_candidates else len(text)
+    starts = [m.start() for m in re.finditer(r"^### ", text, re.MULTILINE)]
+    next_starts = [s for s in starts if s > heading_end]
+    section_end = next_starts[0] if next_starts else len(text)
     return text[heading_end:section_end]
 
 
 def section_operation_names(plan_text: str, heading: str) -> list[str]:
-    """Read a section and return backtick-wrapped operation names from its first column."""
-    body = find_section_body(plan_text, heading)
+    """Read a section and return backtick-wrapped operation names from its first column.
+
+    The plan's section 8.1 and 8.2 are markdown tables. Each row begins
+    with a pipe followed by a backtick-wrapped identifier in the first cell.
+    """
+    section = find_section_body(plan_text, heading)
     names: list[str] = []
-    for row in body.splitlines():
-        cells = [c.strip() for c in row.strip().strip("|").split("|")]
-        if not cells:
-            continue
-        match = re.fullmatch(r"`([A-Za-z_]\w*)`", cells[0])
+    for line in section.splitlines():
+        match = re.match(r"^\s*\|\s*`([A-Za-z_][A-Za-z0-9_]*)`\s*\|", line)
         if match:
             names.append(match.group(1))
     return names
@@ -88,14 +111,6 @@ def extract_plan(plan_text: str) -> tuple[list[str], list[str]]:
     queries = section_operation_names(plan_text, "### 8.1 Queries")
     mutations = section_operation_names(plan_text, "### 8.2 Mutations")
     return queries, mutations
-
-
-def compare(snapshot_queries: list[str], snapshot_mutations: list[str],
-            plan_queries: list[str], plan_mutations: list[str]) -> list[str]:
-    diffs: list[str] = []
-    diffs.extend(_diff("query", snapshot_queries, plan_queries))
-    diffs.extend(_diff("mutation", snapshot_mutations, plan_mutations))
-    return diffs
 
 
 def _diff(kind: str, snapshot_list: list[str], plan_list: list[str]) -> list[str]:
@@ -109,12 +124,24 @@ def _diff(kind: str, snapshot_list: list[str], plan_list: list[str]) -> list[str
     return out
 
 
+def compare(
+    snapshot_queries: list[str],
+    snapshot_mutations: list[str],
+    plan_queries: list[str],
+    plan_mutations: list[str],
+) -> list[str]:
+    diffs: list[str] = []
+    diffs.extend(_diff("query", snapshot_queries, plan_queries))
+    diffs.extend(_diff("mutation", snapshot_mutations, plan_mutations))
+    return diffs
+
+
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Compare Identity snapshot against plan sections 8.1 and 8.2.")
-    parser.add_argument("--snapshot", type=Path,
-                        default=Path("website_management_identity_engine/schema_snapshot.graphql"))
-    parser.add_argument("--plan", type=Path,
-                        default=Path("website_management_identity_engine/docs/DEVELOPMENT_PLAN.md"))
+    parser = argparse.ArgumentParser(
+        description="Compare Identity snapshot against plan sections 8.1 and 8.2."
+    )
+    parser.add_argument("--snapshot", type=Path, default=DEFAULT_SNAPSHOT)
+    parser.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
     args = parser.parse_args()
 
     if not args.snapshot.exists():
@@ -145,7 +172,10 @@ def main() -> int:
         for line in diffs:
             print(f"  - {line}")
         return 1
-    print(f"plan and snapshot match: {len(snapshot_queries)} queries, {len(snapshot_mutations)} mutations")
+    print(
+        f"plan and snapshot match: {len(snapshot_queries)} queries, "
+        f"{len(snapshot_mutations)} mutations"
+    )
     return 0
 
 
