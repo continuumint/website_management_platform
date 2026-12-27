@@ -89,7 +89,7 @@ Events saved with a change for later delivery. A saved event does not prove that
 
 ## Gateway confirmation
 
-An integration question that the owning service must answer with evidence. The Workbench raised seven (GW-C1 to GW-C7). Each has a local status and a target-deployment status. See [Workbench checklist](https://github.com/continuumint/website_management_workbench/blob/master/docs/GATEWAY_CONFIRMATION_CHECKLIST.md).
+An integration question that the owning service must answer with evidence. The Workbench raised seven (GW-C1 to GW-C7). Each has a local status and a target-deployment status. See [Workbench gateway confirmations](https://github.com/continuumint/website_management_workbench/blob/master/docs/DEVELOPMENT_PLAN.md#gateway-confirmations).
 
 ## Local-only
 

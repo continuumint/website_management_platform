@@ -387,7 +387,7 @@ From the directory containing the sibling checkouts, run:
 python website_management_engine/scripts/certify_marketing_intake.py --repo <candidate-path>
 ```
 
-The script checks the candidate's source. It also runs probes when the candidate's intake function accepts a test store and forwarder; otherwise the result is static. **A static pass is not runtime certification.** The last assessment covered `marketing_engine` at `63d82fc` on 2026-12-23; the [full report](https://github.com/continuumint/website_management_engine/blob/master/docs/MARKETING_CERTIFICATION.md) has the findings.
+The script checks the candidate's source. It also runs probes when the candidate's intake function accepts a test store and forwarder; otherwise the result is static. **A static pass is not runtime certification.** The last assessment covered `marketing_engine` at `63d82fc` on 2026-12-23; see the [findings and required fixes](https://github.com/continuumint/website_management_engine/blob/master/docs/DEVELOPMENT_PLAN.md#marketing-certification).
 
 | Check | Required proof | Last result |
 |---|---|---|
@@ -413,7 +413,7 @@ These are the integration questions the Workbench raised before it could go live
 | GW-C6 | Is the authenticated operator assistant A2A relay usable? | Open | Needs a verified scoped A2A path before Phase 7 assistant activation |
 | GW-C7 | Do consumers match the Engine schema? | Workbench mirror matches the snapshot | Confirm the deployed schema digest |
 
-The [Workbench checklist](https://github.com/continuumint/website_management_workbench/blob/master/docs/GATEWAY_CONFIRMATION_CHECKLIST.md) holds the detail.
+The [Workbench plan](https://github.com/continuumint/website_management_workbench/blob/master/docs/DEVELOPMENT_PLAN.md#gateway-confirmations) lists each confirmation and its required evidence.
 
 #### Acceptance evidence register
 

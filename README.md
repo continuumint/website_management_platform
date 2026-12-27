@@ -66,6 +66,6 @@ The browser scripts are in `e2e-driver/` on the workstation. No repository holds
 | What does a feature do, and how do I check it? | [Feature guide](docs/FEATURE_GUIDE.md) |
 | What does a term mean? | [Glossary](docs/glossary.md) |
 | What does an accepted decision say? | [ADRs](docs/adrs/) |
-| How do I deploy or recover? | The [gateway README](https://github.com/continuumint/docker-website-management-gateway#readme) and the [Engine operations runbook](https://github.com/continuumint/website_management_engine/blob/main/docs/OPERATIONS_RUNBOOK.md) |
+| How do I deploy or recover? | The [gateway README](https://github.com/continuumint/docker-website-management-gateway#readme) and [Engine operations and certification](https://github.com/continuumint/website_management_engine/blob/master/docs/DEVELOPMENT_PLAN.md#consolidated-operations-and-certification) |
 
 The platform's `docs/DEVELOPMENT_PLAN.md` is the cross-project product and phase plan. Its task tracker is `docs/PHASE_TASKS.md`. Sibling repos each retain their own `docs/DEVELOPMENT_PLAN.md` for implementation details and tests.
