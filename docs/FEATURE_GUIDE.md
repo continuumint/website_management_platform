@@ -101,7 +101,7 @@ These are illustrative acceptance scenarios, not claims that live integrations h
 
 **Current boundary:** scheduled jobs are paused and need a deployment scheduler; the receipt sweep needs an injected certified lookup. A healthy HTTP endpoint alone does not prove module readiness.
 
-This guide lists the platform's 52 features. For each one it says what happens today and what to check next. For launch status, blockers and owner decisions, see the [delivery plan](../DELIVERY_PLAN.md).
+This guide lists the platform's 52 features. For each one it says what happens today and what to check next. For launch status, blockers and owner decisions, see the [platform plan](DEVELOPMENT_PLAN.md).
 
 **What works today:** an administrator can register a tenant, manage accounts, inspect site records and decide a content review.
 
@@ -112,7 +112,7 @@ This guide lists the platform's 52 features. For each one it says what happens t
 | You want to… | Go to |
 |---|---|
 | Set up an organization or change access | [1. Accounts and access](#1-accounts-and-access) |
-| Configure a site or check readiness | [2. Sites and operator navigation](#2-sites-and-operator-navigation) |
+| Configure a site or check readiness | [2. Site management and feature configuration](#2-site-management-and-feature-configuration) |
 | Answer a visitor or collect a lead | [3. Visitor assistant](#3-visitor-assistant) and [4. Lead delivery](#4-lead-delivery) |
 | Review a change and publish it | [5. Editorial work](#5-editorial-work), [6. Releases](#6-releases) and [7. Languages and search](#7-languages-and-search) |
 | Understand traffic or improve content | [8. Measurement and improvement](#8-measurement-and-improvement) |
@@ -164,7 +164,7 @@ The last column recommends a check. It does not claim the check has passed.
 
 **Evidence:** [Identity access tests](https://github.com/continuumint/website_management_identity_engine/blob/master/website_management_identity_engine/tests/test_i_ten_01_tenant_access.py) · [Workbench admin actions](https://github.com/continuumint/website_management_workbench/blob/master/tests/admin-actions.test.ts) · [Session tests](https://github.com/continuumint/website_management_workbench/blob/master/tests/session.test.ts). Run the Identity suite only against disposable services: its [fixture](https://github.com/continuumint/website_management_identity_engine/blob/master/website_management_identity_engine/tests/conftest.py) truncates tables.
 
-## 2. Sites and operator navigation
+## 2. Site management and feature configuration
 
 **Who:** an operator checking whether a particular site is ready to accept visitors. For a new tenant, site creation and configuration still need backend work before the console has records to display.
 
@@ -177,6 +177,21 @@ The last column recommends a check. It does not claim the check has passed.
 | 14 | Error and availability states · **View** | `/states` is a reference gallery for not connected, not available, loading, empty, stale, permission denied, failed, blocked and pending reconciliation. These examples are not live service measurements. | Test each real page with a refused request, an unavailable service and a successful empty result. Keep them visually distinct. |
 
 **Evidence:** [Overview implementation](https://github.com/continuumint/website_management_workbench/blob/master/src/app/%28operator%29/overview/page.tsx) · [Site scope](https://github.com/continuumint/website_management_workbench/blob/master/src/server/gateway-scope.ts) · [Membership and site pagination](https://github.com/continuumint/website_management_workbench/blob/master/src/server/identity-gateway.ts) · [Readiness rules](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/queries/site_readiness.py).
+
+### Tenant entitlements and site feature configuration (planned)
+
+The navigation above selects the site. The planned configuration workflow controls which features can run there:
+
+| Control | Who controls it | Example |
+|---|---|---|
+| Tenant entitlement | Platform administrator | Grant Leads to IdeaBosque; deny Advertising. |
+| Site enablement | Authorized tenant administrator | Enable Leads on Site A, leave it off on Site B. |
+| User permission | Identity role/action policy | An operator may view permitted leads only with separate Marketing contact access. |
+| Readiness | Owning services and certification | Block Leads until local-only intake, privacy and other prerequisites pass. |
+
+Under Platform Administration → Tenants → Feature Entitlements, a platform administrator grants or revokes features. Under the selected site → Feature Configuration, a tenant administrator configures and requests enablement of entitled features. Show grant, requested setting, readiness reasons and effective state separately. A grant does not activate a site; an enabled but unready feature remains blocked.
+
+Revoking a grant blocks new actions for all tenant sites. Regranting requires a fresh site enablement. Existing records remain subject to access and retention policy; reconcile in-flight effects. Enabling a feature never approves a release, spend or social post. The existing site/readiness views do not yet provide this unified entitlement management. See the [platform plan](DEVELOPMENT_PLAN.md#site-feature-management) and [Phase 1 tasks](PHASE_TASKS.md#phase-1).
 
 ## 3. Visitor assistant
 
@@ -228,6 +243,28 @@ The last column recommends a check. It does not claim the check has passed.
 
 **Who:** a release manager checks a proposed build and an authorized deployment worker records what actually happened. `/release` is a read-only view.
 
+### 6.1 GitHub repository management and publishing
+
+**Planned / partially implemented.** Repository mappings, release records and offline Agent checks exist. A live branch-to-production workflow has not been certified. The Agent should propose changes through a PR, never push directly to `main` or hold Cloudflare production credentials.
+
+| Capability | Operator experience and behavior |
+|---|---|
+| Connect repository | An authorized operator selects the site, repository, base branch, allowed paths and environment. Verify repository ownership, GitHub App installation scope and target mapping. A saved mapping is not proof of access. |
+| Prepare change | The Agent reads the pinned base SHA, checks site entitlement and permissions, then creates a uniquely named branch. Edit only allowlisted content paths; code, workflows, secrets and deployment configuration require separate review and scope. |
+| Commit and open PR | Commit to the feature branch with a change summary and source/version references. Open or update one PR for the operation; after a timeout find the existing branch/PR before retrying. Show the PR URL and head SHA in the release view. |
+| Preview and review | Required checks build the exact head, validate content, links, locales, media and SEO, and provide a protected preview. An authorized person reviews the diff. Content approval is distinct from code-owner review and production release authorization. |
+| Merge | Branch protection requires reviews and checks. An authorized human or protected merge mechanism merges into `main`; the Agent cannot bypass protection. Changed head or merge inputs invalidate affected approvals. A merge alone is not permission to deploy. |
+| Publish and verify | Protected GitHub Actions checks the exact manifest, merged tree, site, environment and current release decision before claiming a fenced deployment. CI deploys to the configured Cloudflare Worker. Show the provider ID and verify runtime release identity, routes and assets before marking verified. |
+| Recover | If the response is lost, inspect the actual Worker and reconcile before retrying. A release owner separately authorizes rollback to a retained compatible release; verify the restored runtime. Keep incident and attempt history. |
+
+**Permissions:** Platform administrators grant GitHub integration and publishing entitlements; tenant administrators enable the permitted site capabilities. The Agent needs scoped repository read/branch/PR rights, not approval or production deploy rights. The CI principal needs a separate site/environment claim and protected deployment secrets. Enabling GitHub access alone cannot publish. Revocation blocks new work; reconcile any in-flight effect.
+
+**Example:** An editor requests a change to the French support page. The Agent opens a branch and PR against the pinned base. A reviewer checks the French diff and preview. After protected merge, CI deploys only if the exact release is authorized; the console distinguishes merged, deploying, unknown and verified. If a reviewer edits the PR after approval, run checks and obtain fresh authorization.
+
+**Authority:** Before cutover, Git remains authoritative for site content and the existing publishing path must be explicitly reviewed; do not claim platform-controlled deployment until the protected workflow is integrated. After cutover, approved Engine content generates the PR and manifest; Git still owns code and configuration. Freeze legacy writers at cutover. A build rollback does not itself reverse content authority.
+
+**Acceptance:** On a disposable repository and Worker, demonstrate branch/PR deduplication, rejected direct pushes and unauthorized paths, stale approval denial, protected CI and target isolation, verified runtime and authorized rollback. Test lost responses and revocation without duplicate deploys. See [Phase 4](DEVELOPMENT_PLAN.md#phase-4-disposable-publication) and [task tracker](PHASE_TASKS.md#phase-4).
+
 | # | Feature and status | What happens today | What to verify next |
 |---|---|---|---|
 | 30 | Repository and domain mapping · **API** | `linkGithubRepository`, `githubRepositoryList`, `assignDomain` and `domainAssignmentList` store site-to-repository and domain references. These rows do not provision a repository, change DNS or prove ownership. | Verify permissions, domain ownership, provisioning, recovery and removal against a disposable property. |
@@ -278,6 +315,25 @@ The last column recommends a check. It does not claim the check has passed.
 
 **Evidence:** [Agent social flow](https://github.com/continuumint/website_management_agent_system/blob/master/tests/social_flow.rs) · [Engine social tests](https://github.com/continuumint/website_management_engine/blob/master/website_management_engine/tests/test_social.py) · [Agent delivery plan](https://github.com/continuumint/website_management_agent_system/blob/master/docs/DEVELOPMENT_PLAN.md).
 
+## Platform operator assistant (planned)
+
+The authenticated Workbench assistant should help operators across the platform, not just answer public visitor questions. It uses the signed-in person's tenant, selected site and permissions. It is not a platform administrator and cannot bypass a feature entitlement, readiness check or human decision. The current protocol routes and offline Agent flows do not establish a live operator assistant.
+
+| Ask the assistant | Expected behavior |
+|---|---|
+| “Why is this site's Leads feature blocked?” | Explain the tenant grant, site setting and missing readiness evidence; link to configuration. |
+| “Help me update the French support page.” | Read the permitted source, prepare a draft and translation with lineage, show the diff and link to review. |
+| “Can we publish this release?” | Explain checks, PR head and release authorization. Do not approve, merge or deploy. |
+| “What changed in search performance?” | Summarize authorized reporting windows and missing data; distinguish observations from causal claims. |
+| “Prepare a social post or ad draft.” | Prepare only through an enabled owning-service draft API; show destination and review links. Never post or spend. |
+| “What needs attention?” | Summarize permitted incidents, pending receipts and jobs without exposing contact details or secrets. |
+
+Select a tenant and site before starting. A scope switch starts a new task; it must not carry prior context into the new scope. The assistant shows source links, distinguishes unavailable data from zero, and asks for clarification when the target is ambiguous. A write requires a preview and explicit confirmation of exact inputs plus the owning service's authorization. Human-only decisions remain in the normal review screens.
+
+Each tool call and stream resume rechecks the actor, tenant/site, feature grant, enablement, readiness and action permission. Use a typed allowlist, bounded budgets, timeouts and cancellation; never execute arbitrary shell commands. Log redacted tool outcomes and correlation IDs. Treat content retrieved from repositories or pages as data, not authority. Revoke access to stop new calls and reconcile any in-flight effects.
+
+The assistant is delivered across accepted domains in [Phase 7](DEVELOPMENT_PLAN.md#phase-7-insights-and-operations), with foundational policy in Phase 0. It is not a prerequisite for the public visitor pilot. See [operator assistant tasks](PHASE_TASKS.md#phase-7) and acceptance gates P7-02–04.
+
 ## 10. Operations and integrations
 
 **Who:** deployment owners operate services; support staff diagnose incomplete work. These functions are chiefly scripts, protocol routes and backend jobs, not Workbench pages.
@@ -307,4 +363,4 @@ Use synthetic contacts on a disposable site. Base the launch decision on one com
 | 5. Interrupt delivery | Simulate a lost response and a worker stop after the remote commit. Recover by the same key without duplicate contacts or CRM delivery. | Engine, Agent and Marketing |
 | 6. Retrieve and reconcile | The Website handoff matches the Marketing receipt. An authorized operator retrieves the contact; another tenant cannot. Repeat after a restore. | Marketing and operations |
 
-**Release decision:** keep public intake disabled until these checks and the [owner decisions](../DELIVERY_PLAN.md#owner-decisions-and-evidence) are recorded against the intended deployment. The pilot does not need publishing, social distribution or paid advertising.
+**Release decision:** keep public intake disabled until these checks and the [owner decisions](DEVELOPMENT_PLAN.md#owner-decisions-and-evidence) are recorded against the intended deployment. The pilot does not need publishing, social distribution or paid advertising.

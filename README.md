@@ -25,11 +25,12 @@ The Marketing Engine is a separate system outside GitHub. It will own visitor co
 |---|---|
 | Set up the stack and run it locally | The [gateway README](https://github.com/continuumint/docker-website-management-gateway#readme) |
 | See what each feature does today | [Feature guide](docs/FEATURE_GUIDE.md) |
-| Check status, blockers and open decisions | [Delivery plan](DELIVERY_PLAN.md) |
+| Check product scope, gaps, phase acceptance and release decisions | [Product and development plan](docs/DEVELOPMENT_PLAN.md) |
+| Assign and trace implementation work across projects | [Phase task tracker](docs/PHASE_TASKS.md) |
 | Look up a term | [Glossary](docs/glossary.md) |
 | Read why the lead recovery run made each decision | [Lead recovery decisions](docs/audit/2026-12-26-lead-recovery-decisions.md) |
 | Understand an architecture decision | [ADRs](docs/adrs/) |
-| Change the platform docs | This repo, plus the [delivery plan](DELIVERY_PLAN.md)'s "Keeping this plan current" rule |
+| Change the platform docs | This repo, plus the [plan update rules](docs/DEVELOPMENT_PLAN.md#keeping-this-plan-current) |
 | Change code in a sibling project | That project's own repo, its `AGENTS.md`, then its `docs/DEVELOPMENT_PLAN.md` |
 
 ## Run the platform checks locally
@@ -60,10 +61,11 @@ The browser scripts are in `e2e-driver/` on the workstation. No repository holds
 
 | Question | Source |
 |---|---|
-| Is it ready? What is blocked? Who decides? | [Delivery plan](DELIVERY_PLAN.md) |
+| Is it ready? What is blocked? Who decides? | [Product and development plan](docs/DEVELOPMENT_PLAN.md) |
+| Who owns each implementation task? | [Phase task tracker](docs/PHASE_TASKS.md) |
 | What does a feature do, and how do I check it? | [Feature guide](docs/FEATURE_GUIDE.md) |
 | What does a term mean? | [Glossary](docs/glossary.md) |
 | What does an accepted decision say? | [ADRs](docs/adrs/) |
 | How do I deploy or recover? | The [gateway README](https://github.com/continuumint/docker-website-management-gateway#readme) and the [Engine operations runbook](https://github.com/continuumint/website_management_engine/blob/main/docs/OPERATIONS_RUNBOOK.md) |
 
-The platform's own `docs/DEVELOPMENT_PLAN.md` is a short operational runbook that names where this repo's work belongs. Sibling repos each have their own `docs/DEVELOPMENT_PLAN.md` for their own design and tests.
+The platform's `docs/DEVELOPMENT_PLAN.md` is the cross-project product and phase plan. Its task tracker is `docs/PHASE_TASKS.md`. Sibling repos each retain their own `docs/DEVELOPMENT_PLAN.md` for implementation details and tests.

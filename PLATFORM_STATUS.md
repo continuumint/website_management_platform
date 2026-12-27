@@ -6,7 +6,7 @@ Last reviewed: 2026-12-26.
 Last tested: 2026-12-26. `python scripts/check_doc_links.py` exited with 0.
 Last tested in a browser: 2026-12-26, in Edge 159. See [What was tested on 2026-12-26](#what-was-tested-on-2026-12-26).
 
-This page is the live cross-project status snapshot per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md). The full cross-project source of truth lives in the [delivery plan](DELIVERY_PLAN.md).
+This page is the dated cross-project status snapshot per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md). The full cross-project source of truth lives in the [product and development plan](docs/DEVELOPMENT_PLAN.md).
 
 ## Phase boundary
 
@@ -65,6 +65,6 @@ The workbench runs outside compose on port 3199. It signs in through the gateway
 
 ## Update rule
 
-Update this page when a phase boundary moves or when the live counts change by more than ten. Per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md), update the [delivery plan](DELIVERY_PLAN.md) and the per-project plan when a delivery lands. Do not edit this page when only a feature's behaviour changes; that goes in the [feature guide](docs/FEATURE_GUIDE.md).
+Update this page when a phase boundary moves or when the live counts change by more than ten. Per [ADR 0001](docs/adrs/0001-platform-status-source-of-truth.md), update the [platform plan](docs/DEVELOPMENT_PLAN.md), [task tracker](docs/PHASE_TASKS.md) and the per-project plan when a delivery lands. Do not edit this page when only a feature's behaviour changes; that goes in the [feature guide](docs/FEATURE_GUIDE.md).
 
 When the live counts change by more than ten, update the table and the date at the top of this page. After a browser run, replace the section on what was tested.

@@ -11,6 +11,18 @@ A tenant is an organization's private partition in the platform. A tenant may ow
 
 The Engine's plan and the Identity plan both identify a tenant by its partition id. See [Identity plan §6](https://github.com/continuumint/website_management_identity_engine/blob/master/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what) and [Engine plan §8](https://github.com/continuumint/website_management_engine/blob/master/docs/DEVELOPMENT_PLAN.md).
 
+## Tenant feature entitlement
+
+A platform administrator's grant allowing a tenant to use a capability. It does not enable the feature on any site or grant an individual user an action. Revocation blocks new effects across the tenant.
+
+## Site feature enablement
+
+An authorized tenant administrator's requested setting for one site. Effective use also requires a current tenant entitlement, readiness, dependencies and caller permission. Regranting an entitlement does not automatically reactivate the site.
+
+## Feature readiness
+
+Evidence from the owning services that prerequisites are satisfied. Missing or expired evidence blocks use even if the site setting is enabled. A ready feature still needs action-specific authorization.
+
 ## Platform administrator
 
 A platform administrator manages access across the whole installation. They can create tenants, name other platform administrators, and act on any tenant. Their role row has an empty `tenant_id`. See [Identity plan §6](https://github.com/continuumint/website_management_identity_engine/blob/master/docs/DEVELOPMENT_PLAN.md#6-who-may-call-what).
@@ -41,15 +53,15 @@ A handoff moves through five states. The state machine lives in the Engine and i
 
 ## Lead gate (LEAD-01 to LEAD-10)
 
-A single acceptance test that the platform must pass before the pilot opens intake. There are ten gates. Each records a candidate revision, schema digest, environment, command, expected versus observed outcome, reviewer, and a sanitized artifact link. Local test results can support a gate but never close a live one. The full register is in the [delivery plan's Acceptance evidence register](../DELIVERY_PLAN.md#acceptance-evidence-register).
+A single acceptance test that the platform must pass before the pilot opens intake. There are ten lead gates. Each records a candidate revision, schema digest, environment, command, expected versus observed outcome, reviewer, and a sanitized artifact link. Local test results can support a gate but never close a live one. The full register is in the [platform plan's acceptance register](DEVELOPMENT_PLAN.md#acceptance-evidence-register).
 
 ## Marketing certification (C1 to C5)
 
-Five checks the candidate Marketing engine must pass before intake runs. C1 covers atomic upsert by `(partition_key, dedupe_key)`. C2 covers lead and receipt committing together. C3 covers the restricted inbox returning contacts only to authorized callers. C4 covers replay honoring `local_only`. C5 covers intake honoring `local_only`. The script and the last result are in the [delivery plan's Marketing certification section](../DELIVERY_PLAN.md#marketing-certification).
+Five checks the candidate Marketing engine must pass before intake runs. C1 covers atomic upsert by `(partition_key, dedupe_key)`. C2 covers lead and receipt committing together. C3 covers the restricted inbox returning contacts only to authorized callers. C4 covers replay honoring `local_only`. C5 covers intake honoring `local_only`. The script and the last result are in the [Marketing certification section](DEVELOPMENT_PLAN.md#marketing-certification).
 
 ## Row security
 
-PostgreSQL row-level security (RLS) plus a non-superuser runtime role. The Engine declares RLS policies on every tenant table. The pilot gate fails if the runtime role is `BYPASSRLS`, owns a protected table, or can change schema. The default Compose bootstrap role is a superuser and bypasses RLS, which is why [blocker 2](../DELIVERY_PLAN.md#what-blocks-the-pilot) stays open.
+PostgreSQL row-level security (RLS) plus a non-superuser runtime role. The Engine declares RLS policies on every tenant table. The pilot gate fails if the runtime role is `BYPASSRLS`, owns a protected table, or can change schema. The default Compose bootstrap role is a superuser and bypasses RLS, which is why [blocker 2](DEVELOPMENT_PLAN.md#what-blocks-the-pilot) stays open.
 
 ## Receipt
 
