@@ -12,8 +12,8 @@ consent; the corresponding task stays open.
 | Decision | Accountable | Tenant and site | Approved value | Date | Evidence |
 |---|---|---|---|---|---|
 | Pilot tenant and site | Platform lead | ideabosque.com | Approved (ideabosque.com) | 2026-12-28 | `PHASE_0_DECISIONS.md#b1-pilot-tenant-and-site` |
-| Second synthetic tenant | Platform lead | ideabosque.com | Not approved | n/a | Open |
-| Resource aliases | Platform lead | ideabosque.com | Not approved | n/a | [Synthetic proposal](PHASE_0_MAPPING_MATRIX.md#tenant-selectors) |
+| Second synthetic tenant | Platform lead | ideabosque.com | Approved (`tenant-b` at `ep2#part2` mapped to site `https://second.example.test`) | 2026-12-28 | [B1 second tenant](#b1-second-synthetic-tenant); [Mapping proposal](PHASE_0_MAPPING_MATRIX.md#tenant-selectors) |
+| Resource aliases | Platform lead | ideabosque.com | Approved (`storage-b`, `preview-b`) | 2026-12-28 | [B1 resource aliases](#b1-resource-aliases); [Mapping proposal](PHASE_0_MAPPING_MATRIX.md#tenant-selectors) |
 | Locales in scope | Privacy and site | ideabosque.com | Not approved | n/a | Open |
 | Widget fallback contact path | Site | ideabosque.com | Not approved | n/a | Open |
 | Rollback owner and path | Site | ideabosque.com | Not approved | n/a | Open |
@@ -48,7 +48,9 @@ values in `docs/PHASE_0_POLICY_VERSIONS.md`.
 
 | Decision | Approved value | Reviewer | Date | Notes |
 |---|---|---|---|---|
-| Pilot tenant and site (B1) | ideabosque.com | bibow (admin) | 2026-12-28 | Site name only. Second synthetic tenant and resource aliases still open. |
+| Pilot tenant and site (B1) | ideabosque.com | bibow (admin) | 2026-12-28 | Site name only. |
+| Second synthetic tenant (B1) | `tenant-b` at `ep2#part2` mapped to site `https://second.example.test` | bibow (admin) | 2026-12-28 | Synthetic B only. Not the pilot. Access and rollback roster remain unapproved. |
+| Resource aliases (B1) | `storage-b`, `preview-b` | bibow (admin) | 2026-12-28 | Per synthetic B proposal in the mapping matrix. |
 | Marketing intake (B3) | [Six approved decisions](#b3-marketing-intake) | bibow (admin) | 2026-12-28 | [Approval on #9](https://github.com/continuumint/website_management_platform/issues/9#issuecomment-8163558812) |
 | Handoff retention days (B6) | Received 90 days, Cancelled 90 days, Failed 180 days | bibow (admin) | 2026-12-28 | Plan proposal ratified. Source: plan "Targets to ratify". |
 | Recovery time and data-loss targets (B6) | RPO ≤ 15 min, RTO ≤ 4 h | bibow (admin) | 2026-12-28 | Plan proposal ratified. Source: plan "Targets to ratify". |
@@ -61,6 +63,17 @@ values in `docs/PHASE_0_POLICY_VERSIONS.md`.
 
 Only the site name is approved. B1 still requires approval of the
 second synthetic tenant and aliases. See the [mapping proposal](PHASE_0_MAPPING_MATRIX.md#tenant-selectors).
+
+#### B1 second synthetic tenant
+
+The synthetic B tenant (`tenant-b` at selector `ep2#part2`) and site
+(`https://second.example.test`) are approved as the second synthetic
+tenant for Phase 0 testing. The pilot remains ideabosque.com.
+
+#### B1 resource aliases
+
+The disposable aliases for synthetic B (`storage-b`, `preview-b`) are
+approved. They are not reused on the pilot.
 
 #### B3 Marketing intake
 
