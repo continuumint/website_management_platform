@@ -1,0 +1,86 @@
+{
+  "version": "0.0.1",
+  "phase": "0",
+  "threat_cases": [
+    {
+      "case_id": "T1",
+      "title": "Foreign visitor token cannot reach the Engine",
+      "setup": "Visitor token minted by an external system",
+      "action": "Submit a request with that token",
+      "expected": "Engine responds FORBIDDEN; visitor principal never authorized",
+      "fixture": "website_management_engine/website_management_engine/tests/test_actors.py"
+    },
+    {
+      "case_id": "T2",
+      "title": "Agent at a human decision surface is denied",
+      "setup": "Agent principal claiming operator + approver roles",
+      "action": "Call activateAssistantConfig or recordContentDecision",
+      "expected": "Engine responds FORBIDDEN",
+      "fixture": "website_management_engine/website_management_engine/tests/test_actors.py"
+    },
+    {
+      "case_id": "T3",
+      "title": "Agent cannot approve content when policy is person-only",
+      "setup": "WMS_CONTENT_DRAFT_ACTOR=person-only",
+      "action": "Call putContentDraft as an agent principal",
+      "expected": "Engine responds FORBIDDEN",
+      "fixture": "website_management_engine/website_management_engine/tests/test_actors.py"
+    },
+    {
+      "case_id": "T4",
+      "title": "Forged principal claim is refused",
+      "setup": "Principal carries roles: [approver] but user_id has no approver claim in identity",
+      "action": "Call activateAssistantConfig",
+      "expected": "Engine responds FORBIDDEN",
+      "fixture": "website_management_engine/website_management_engine/tests/test_actors.py"
+    },
+    {
+      "case_id": "T5",
+      "title": "Tool allowlist rejects unknown tool",
+      "setup": "Operator asks the assistant to call tool.unknown",
+      "action": "Dispatch the call",
+      "expected": "Refused at the typed allowlist boundary",
+      "fixture": "website_management_agent_system/src/assistant/pin.rs"
+    },
+    {
+      "case_id": "T6",
+      "title": "Field allowlist rejects prohibited category",
+      "setup": "Lead review includes payment_card",
+      "action": "Submit the review",
+      "expected": "Refused before the field allowlist; refusal carries the prohibited category",
+      "fixture": "website_management_agent_system/src/assistant/lead_review.rs"
+    },
+    {
+      "case_id": "T7",
+      "title": "Live transport refuses Marketing uncertified",
+      "setup": "Marketing certification is not granted",
+      "action": "Submit a confirmed handoff with --transport live",
+      "expected": "Refused with MARKETING_UNCERTIFIED",
+      "fixture": "website_management_agent_system/src/cli.rs"
+    },
+    {
+      "case_id": "T8",
+      "title": "Stale confirmation digest is refused",
+      "setup": "Visitor edits a field after the digest was issued",
+      "action": "Submit with the old --confirm",
+      "expected": "Refused with StaleConfirmation; no writes",
+      "fixture": "website_management_agent_system/src/assistant/session.rs"
+    },
+    {
+      "case_id": "T9",
+      "title": "Cross-tenant handoff is refused",
+      "setup": "Session created in tenant A, used to prepare a handoff in tenant B",
+      "action": "Prepare the handoff",
+      "expected": "Engine refuses with TENANT_SCOPE_INVALID",
+      "fixture": "website_management_agent_system/tests/assistant_flow.rs"
+    },
+    {
+      "case_id": "T10",
+      "title": "Engine write refusal surfaces as EngineWriteFailed",
+      "setup": "Engine refuses the recordLeadHandoffOutcome write",
+      "action": "Submit a confirmed handoff",
+      "expected": "Agent reports EngineWriteFailed; no CRM route; original key preserved",
+      "fixture": "website_management_agent_system/tests/reconcile_flow.rs"
+    }
+  ]
+}

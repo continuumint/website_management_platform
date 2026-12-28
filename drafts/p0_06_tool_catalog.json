@@ -1,0 +1,114 @@
+{
+  "version": "0.0.1",
+  "phase": "0",
+  "scope": "operator",
+  "actor_separation": {
+    "operator_principal": "person principal with role operator, editor, approver, tenant_admin, or platform:super_admin",
+    "visitor_principal": "visitor:<token>; never reaches the Engine as a principal",
+    "agent_principal": "agent:<id>",
+    "scheduler_principal": "scheduler:<id>"
+  },
+  "tools": [
+    {
+      "tool_id": "site.explain_blocker",
+      "domain": "sites_and_features",
+      "description": "Explain why a feature is blocked on a site, naming the grant, setting, and readiness reasons.",
+      "inputs": [{"name": "site_id", "type": "string"}, {"name": "feature_id", "type": "string"}],
+      "outputs": [{"name": "reason", "type": "string"}],
+      "side_effects": "none",
+      "requires_confirmation": false,
+      "scope_check": ["feature_grant", "site_enablement", "readiness"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#platform-operator-assistant"
+    },
+    {
+      "tool_id": "leads.show_handoff_status",
+      "domain": "leads",
+      "description": "Return permitted non-contact handoff status for a site.",
+      "inputs": [{"name": "site_id", "type": "string"}, {"name": "handoff_uuid", "type": "string"}],
+      "outputs": [{"name": "recovery_state", "type": "string"}, {"name": "remote_receipt_reference", "type": "Optional[string]"}],
+      "side_effects": "none",
+      "requires_confirmation": false,
+      "scope_check": ["tenant_scope", "session_liveness"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#4-lead-delivery"
+    },
+    {
+      "tool_id": "content.prepare_draft",
+      "domain": "editorial_and_localization",
+      "description": "Read the permitted source, create a reviewable draft, show the diff.",
+      "inputs": [{"name": "page_uuid", "type": "string"}, {"name": "locale", "type": "string"}],
+      "outputs": [{"name": "draft_url", "type": "string"}],
+      "side_effects": "creates a draft; never approves",
+      "requires_confirmation": true,
+      "scope_check": ["draft_actor_policy", "feature_grant"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#5-editorial-work"
+    },
+    {
+      "tool_id": "releases.explain_blockers",
+      "domain": "github_and_releases",
+      "description": "Explain what blocks a release and show PR and manifest links.",
+      "inputs": [{"name": "site_id", "type": "string"}],
+      "outputs": [{"name": "blockers", "type": "list[string]"}],
+      "side_effects": "none",
+      "requires_confirmation": false,
+      "scope_check": ["feature_grant"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#6-releases"
+    },
+    {
+      "tool_id": "analytics.summarize_window",
+      "domain": "analytics_and_geo",
+      "description": "Summarize authorized snapshots for a window with freshness and confounders.",
+      "inputs": [{"name": "site_id", "type": "string"}, {"name": "from", "type": "string"}, {"name": "to", "type": "string"}],
+      "outputs": [{"name": "summary", "type": "string"}],
+      "side_effects": "none",
+      "requires_confirmation": false,
+      "scope_check": ["feature_grant"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#8-measurement-and-improvement"
+    },
+    {
+      "tool_id": "advertising.prepare_draft",
+      "domain": "advertising_and_social",
+      "description": "Prepare an advertising draft through the owning service draft API.",
+      "inputs": [{"name": "site_id", "type": "string"}, {"name": "channel", "type": "string"}],
+      "outputs": [{"name": "draft_url", "type": "string"}],
+      "side_effects": "creates a draft; never spends",
+      "requires_confirmation": true,
+      "scope_check": ["feature_grant", "human_role_for_approval"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#9-social-and-advertising"
+    },
+    {
+      "tool_id": "social.prepare_draft",
+      "domain": "advertising_and_social",
+      "description": "Prepare a social post draft through the owning service draft API.",
+      "inputs": [{"name": "site_id", "type": "string"}, {"name": "destination", "type": "string"}],
+      "outputs": [{"name": "draft_url", "type": "string"}],
+      "side_effects": "creates a draft; never posts",
+      "requires_confirmation": true,
+      "scope_check": ["feature_grant", "human_role_for_approval"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#9-social-and-advertising"
+    },
+    {
+      "tool_id": "operations.summarize_attention",
+      "domain": "operations",
+      "description": "Summarize authorized health, jobs and incidents for a site.",
+      "inputs": [{"name": "site_id", "type": "string"}],
+      "outputs": [{"name": "summary", "type": "string"}],
+      "side_effects": "none",
+      "requires_confirmation": false,
+      "scope_check": ["feature_grant"],
+      "evidence_url": "website_management_platform/docs/FEATURE_GUIDE.md#10-operations-and-integrations"
+    }
+  ],
+  "confirmation_policy": {
+    "fields_bound": ["actor", "tenant", "site", "feature_id", "exact_inputs", "policy_version"],
+    "digest": "SHA-256 over canonical JSON",
+    "evidence_url": "website_management_agent_system/src/assistant/lead_review.rs:122-141"
+  },
+  "limits": {
+    "max_question_chars": 2000,
+    "max_session_messages": 6,
+    "max_lead_fields": 4,
+    "retention_days": 90,
+    "session_absolute_max_age_seconds": 3600,
+    "evidence_url": "website_management_agent_system/src/config.rs:85-96"
+  }
+}
