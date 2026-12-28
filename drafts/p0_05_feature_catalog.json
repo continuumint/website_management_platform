@@ -1,0 +1,93 @@
+{
+  "version": "0.0.1",
+  "phase": "0",
+  "tenant_entitlements": {
+    "default": "not granted",
+    "granted_features": [
+      {
+        "feature_id": "site.visitor_assistant",
+        "granted_tenants": [],
+        "reason": "Phase 0 contract baseline; not yet granted."
+      }
+    ]
+  },
+  "site_settings": {
+    "default": "off",
+    "enabled_sites": []
+  },
+  "features": [
+    {
+      "feature_id": "accounts.first_administrator",
+      "title": "First administrator",
+      "description": "Bootstrap the first platform administrator on a fresh install.",
+      "prerequisites": [],
+      "owner": "identity",
+      "status": "Setup",
+      "evidence_url": "https://github.com/continuumint/website_management_identity_engine/blob/master/scripts/bootstrap_platform_admin.py"
+    },
+    {
+      "feature_id": "accounts.sign_in",
+      "title": "Sign in and lockout",
+      "description": "Sign in with email and password; lockout after repeated failures.",
+      "prerequisites": ["accounts.first_administrator"],
+      "owner": "identity",
+      "status": "Console"
+    },
+    {
+      "feature_id": "site.overview",
+      "title": "Overview",
+      "description": "Pilot health, pending work and source-specific readiness for a tenant.",
+      "prerequisites": ["accounts.sign_in"],
+      "owner": "workbench",
+      "status": "Pending"
+    },
+    {
+      "feature_id": "site.visitor_assistant",
+      "title": "Visitor assistant",
+      "description": "Answer and decline questions on the public widget.",
+      "prerequisites": ["site.overview"],
+      "owner": "agent",
+      "status": "Offline"
+    },
+    {
+      "feature_id": "leads.review",
+      "title": "Lead review",
+      "description": "Review permitted fields, prepare a handoff, confirm with the visitor.",
+      "prerequisites": ["site.visitor_assistant"],
+      "owner": "agent",
+      "status": "Offline"
+    },
+    {
+      "feature_id": "leads.submit",
+      "title": "Lead submit",
+      "description": "Submit a confirmed handoff to the local-only intake with original-key replay.",
+      "prerequisites": ["leads.review"],
+      "owner": "agent",
+      "status": "Offline"
+    },
+    {
+      "feature_id": "leads.reconcile",
+      "title": "Lead reconcile",
+      "description": "Reconcile pending handoffs against the Marketing receipt lookup.",
+      "prerequisites": ["leads.submit"],
+      "owner": "agent",
+      "status": "Offline"
+    },
+    {
+      "feature_id": "content.draft",
+      "title": "Content draft",
+      "description": "Draft a content change under the draft-actor policy.",
+      "prerequisites": ["site.overview"],
+      "owner": "engine",
+      "status": "Setup"
+    },
+    {
+      "feature_id": "releases.freeze_manifest",
+      "title": "Release manifest freeze",
+      "description": "Freeze a release manifest for review.",
+      "prerequisites": ["content.draft"],
+      "owner": "engine",
+      "status": "Setup"
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "version": "0.0.1",
+  "phase": "0",
+  "default_decision": "deny",
+  "fixtures": [
+    {
+      "name": "valid_grant_and_setting",
+      "expect": "permit",
+      "grants": [{"feature_id": "site.visitor_assistant", "tenant_id": "31e42144-1c5a-4174-9dd2-02e8d215e25e"}],
+      "settings": [{"feature_id": "site.visitor_assistant", "site_id": "site_001", "enabled": true}],
+      "feature_id": "site.visitor_assistant",
+      "actor": {"kind": "person", "roles": ["operator"]}
+    },
+    {
+      "name": "denied_when_no_grant",
+      "expect": "deny",
+      "grants": [],
+      "settings": [{"feature_id": "site.visitor_assistant", "site_id": "site_001", "enabled": true}],
+      "feature_id": "site.visitor_assistant",
+      "actor": {"kind": "person", "roles": ["operator"]}
+    },
+    {
+      "name": "denied_when_setting_off",
+      "expect": "deny",
+      "grants": [{"feature_id": "site.visitor_assistant", "tenant_id": "31e42144-1c5a-4174-9dd2-02e8d215e25e"}],
+      "settings": [],
+      "feature_id": "site.visitor_assistant",
+      "actor": {"kind": "person", "roles": ["operator"]}
+    },
+    {
+      "name": "denied_when_prerequisites_missing",
+      "expect": "deny",
+      "grants": [],
+      "settings": [],
+      "feature_id": "leads.review",
+      "actor": {"kind": "person", "roles": ["operator"]},
+      "reason": "leads.review requires site.visitor_assistant, which has no grant"
+    },
+    {
+      "name": "denied_when_unknown_feature",
+      "expect": "deny",
+      "grants": [],
+      "settings": [],
+      "feature_id": "unknown.feature",
+      "actor": {"kind": "person", "roles": ["operator"]}
+    },
+    {
+      "name": "denied_when_cyclic_dependency",
+      "expect": "reject_dependency",
+      "catalog_override": {
+        "cyclic_features": ["feature.a", "feature.b"]
+      },
+      "grants": [],
+      "settings": [],
+      "feature_id": "feature.a",
+      "actor": {"kind": "person", "roles": ["operator"]}
+    }
+  ]
+}
